@@ -1,4 +1,4 @@
-/* MOVE YOUR TEAM Planner 6.2: enjin (logik tulen, tiada DOM).
+/* MOVE YOUR TEAM Planner: enjin (logik tulen, tiada DOM).
    Semua kandungan dijana dalam dua bahasa: Melayu (m) dan English (e).
    Draf dalaman disusun mengikut kerangka TNA yang diiktiraf. AI (ChatGPT atau Claude) ialah penambah pilihan. */
 (function (root) {

@@ -1,5 +1,5 @@
 'use strict';
-/* MOVE YOUR TEAM Planner 6.2: antara muka dua bahasa (Melayu + English) */
+/* MOVE YOUR TEAM Planner: antara muka dua bahasa (Melayu + English) */
 const M = Move, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)], esc = M.esc, B = M.B;
 const ROUTES = ['mula', 'tna', 'pitch', 'plan', 'hasil', 'bantuan'];
 let S = M.defaults(), storageOK = true, pitchTab = 'skrip', tnaStep = 0, openPick = false, dlURL = null, job = null, lastSaved = null;

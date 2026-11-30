@@ -1,4 +1,4 @@
-MOVE YOUR TEAM PLANNER 6.2 | AMPAC
+MOVE YOUR TEAM PLANNER | AMPAC
 
 PASANG
 1. Sandarkan folder moveyourteam1 yang sedia ada di hosting.
@@ -8,10 +8,13 @@ PASANG
 4. Fail lama ini tidak lagi digunakan dan boleh dipadam selepas planner baharu berfungsi:
    move3.css, move3.js, move-core.js, knowledge.js
 5. Hard refresh selepas upload (Ctrl+F5 di Windows, Cmd+Shift+R di Mac).
-6. Semak: footer menyebut "Planner 6.2" dan penafian (Disclaimer) di bahagian paling bawah.
-   Jika footer tidak menyebut 6.2, pelayar masih memaparkan fail lama daripada cache. Hard refresh sekali
-   lagi, atau buka dalam tetingkap peribadi (incognito). Pastikan app.js, engine.js dan app.css di hosting
-   bertarikh hari ini.
+6. Semak: footer menyebut "MOVE YOUR TEAM PLANNER" dan penafian (Disclaimer) di bahagian paling bawah.
+   Untuk pasti fail terbaharu sudah dimuatkan: halaman utama ada butang "Pilih contoh isu" dan skrin
+   CHECKLIST menunjukkan senarai lima tindakan. Jika tidak, pelayar masih memaparkan fail lama daripada
+   cache. Hard refresh sekali lagi, atau buka dalam tetingkap peribadi (incognito). Pastikan app.js,
+   engine.js dan app.css di hosting bertarikh hari ini.
+   Nota teknikal: nombor selepas "?v=" dalam index.html (kini tarikh binaan) mesti ditukar setiap kali fail
+   dikemas kini, supaya pelayar mengambil fail baharu. Ia tidak kelihatan kepada peserta.
 
 APA YANG BERUBAH DARIPADA 5.0
 - Dua bahasa: semua label, hasil dan eksport dalam Bahasa Melayu dengan English kecil dan italik.
