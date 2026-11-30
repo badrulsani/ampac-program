@@ -1,4 +1,4 @@
-MOVE YOUR TEAM PLANNER 6.1 | AMPAC
+MOVE YOUR TEAM PLANNER 6.2 | AMPAC
 
 PASANG
 1. Sandarkan folder moveyourteam1 yang sedia ada di hosting.
@@ -8,8 +8,8 @@ PASANG
 4. Fail lama ini tidak lagi digunakan dan boleh dipadam selepas planner baharu berfungsi:
    move3.css, move3.js, move-core.js, knowledge.js
 5. Hard refresh selepas upload (Ctrl+F5 di Windows, Cmd+Shift+R di Mac).
-6. Semak: footer menyebut "Planner 6.1" dan penafian (Disclaimer) di bahagian paling bawah.
-   Jika footer masih menyebut 6.0, pelayar masih memaparkan fail lama daripada cache. Hard refresh sekali
+6. Semak: footer menyebut "Planner 6.2" dan penafian (Disclaimer) di bahagian paling bawah.
+   Jika footer tidak menyebut 6.2, pelayar masih memaparkan fail lama daripada cache. Hard refresh sekali
    lagi, atau buka dalam tetingkap peribadi (incognito). Pastikan app.js, engine.js dan app.css di hosting
    bertarikh hari ini.
 
@@ -21,6 +21,11 @@ APA YANG BERUBAH DARIPADA 5.0
 - SINOPSIS TNA (baharu): satu halaman di depan dokumen TNA, sebelum analisis penuh. Tujuh elemen:
   1) Perlu training? 2) Latihan apa? 3) Kos terlibat 4) Hasil dan cara menilai 5) Kekuatan bukti
   6) Keputusan diminta 7) Risiko dan andaian utama. Setiap perenggan Melayu disusuli perenggan English.
+- CONTOH ISU (baharu): di skrin TNA pertama ada "Tak tahu nak tulis apa? Pilih contoh" dengan enam contoh isu
+  yang lazim (tidak bermotivasi dan ponteng, staf lama tidak mahu membimbing, budaya silo, komunikasi lemah,
+  sasaran jualan tidak tercapai, aduan pelanggan meningkat). Memilih satu mengisi lima medan teks sahaja
+  (isu, kesan, pihak, standard, contoh kejadian). Jawapan semakan punca, industri dan angka kos TIDAK diisi.
+  Teks boleh diubah suai. Butang "Pilih contoh isu" di halaman utama membuka pilihan yang sama.
 - Industri dan bidang latihan (baharu): 13 industri dan 26 bidang latihan. Setiap industri ada enam
   bidang "Disyorkan". Bidang yang tiada dalam senarai: pilih "Lain-lain" dan tulis sendiri.
   Senarai ini cadangan AMPAC, bukan piawaian industri.
@@ -71,7 +76,7 @@ CARA IA BERFUNGSI
 - Hasil: dokumen Word, slaid .pptx, Excel .csv; serta PDF, kalendar .ics dan sandaran .json.
 
 UJI SEBELUM PROGRAM (10 minit, guna telefon DAN laptop)
-1. Tekan "Cuba dengan contoh". Lalui keempat-empat skrin TNA.
+1. Tekan "Pilih contoh isu", pilih satu contoh, dan lalui keempat-empat skrin TNA.
 2. Pergi ke Pelan Saya. Muat turun Word, slaid dan Excel. Buka satu fail setiap jenis.
 3. Cuba satu kali butang AI di TNA: salin prompt ke ChatGPT atau Claude, tampal jawapan, dan pastikan
    dokumen dipaparkan dengan teks English italik.

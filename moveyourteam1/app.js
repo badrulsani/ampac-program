@@ -1,8 +1,8 @@
 'use strict';
-/* MOVE YOUR TEAM Planner 6.1: antara muka dua bahasa (Melayu + English) */
+/* MOVE YOUR TEAM Planner 6.2: antara muka dua bahasa (Melayu + English) */
 const M = Move, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)], esc = M.esc, B = M.B;
 const ROUTES = ['mula', 'tna', 'pitch', 'plan', 'hasil', 'bantuan'];
-let S = M.defaults(), storageOK = true, pitchTab = 'skrip', tnaStep = 0, dlURL = null, job = null, lastSaved = null;
+let S = M.defaults(), storageOK = true, pitchTab = 'skrip', tnaStep = 0, openPick = false, dlURL = null, job = null, lastSaved = null;
 const bi = (m, e) => esc(m) + ' <i class="en">' + esc(e) + '</i>';
 const bib = (m, e) => esc(m) + '<i class="en blk">' + esc(e) + '</i>';
 const bx = x => bib(x.m, x.e);
@@ -82,7 +82,7 @@ function pageMula() {
     <p class="eyebrow">MOVE YOUR TEAM · Planner</p>
     <h1>Satu cabaran.<br><em>Satu pelan.</em><span class="enh">One challenge. One plan.</span></h1>
     <p class="intro">Jawab soalan berpandu tentang satu isu kerja. Planner menyusun analisis keperluan latihan (TNA), bahan pitch kepada superior, dan senarai tindakan.<i class="en blk">Answer guided questions about one work issue. The planner builds a Training Needs Analysis (TNA), pitch material for your superior, and an action list.</i></p>
-    <div class="cta-row"><a class="btn primary" href="#tna">${started ? bi('Sambung pelan saya', 'Continue my plan') : bi('Mula dengan isu saya', 'Start with my issue')} →</a><button class="btn" data-a="example">${bi('Cuba dengan contoh', 'Try an example')}</button></div>
+    <div class="cta-row"><a class="btn primary" href="#tna">${started ? bi('Sambung pelan saya', 'Continue my plan') : bi('Mula dengan isu saya', 'Start with my issue')} →</a><button class="btn" data-a="example">${bi('Pilih contoh isu', 'Pick an example issue')}</button></div>
     ${started ? `<div class="resume"><div><b>${bi('Draf anda masih ada.', 'Your draft is still here.')}</b>${S.lama ? '<br><small>' + bi('Data planner lama telah dibawa masuk.', 'Data from the old planner was imported.') + '</small>' : ''}</div><a class="btn sm" href="#hasil">${bi('Lihat Pelan Saya', 'View my plan')}</a></div>` : ''}
   </div>
   <div class="how">
@@ -118,22 +118,28 @@ function tnaAIBox() {
   ${S.tnaAI ? `<div class="ai-on"><span><b>${bi('Versi AI sedang digunakan.', 'The AI version is in use.')}</b></span><button class="btn sm" data-a="ai-tna-clear">${bi('Kembali ke draf asal', 'Back to the original draft')}</button></div>` : ''}
   <details style="margin-top:12px"><summary class="srcsum">${bi('Sumber yang dibenarkan untuk AI rujuk', 'Sources the AI is allowed to cite')}</summary><ol class="srcs">${refs}</ol></details></details>`;
 }
+function pickBox() {
+  const empty = !M.has(S.isu) && !M.has(S.pihak) && !M.has(S.kesan) && !M.has(S.contoh) && !M.has(S.standard);
+  return `<details class="pick" ${empty || openPick ? 'open' : ''}><summary>${bi('Tak tahu nak tulis apa? Pilih contoh', 'Not sure what to write? Pick an example')} <span class="tag-opt">${bi('pilihan', 'optional')}</span></summary>
+  <p class="sub">${bib('Pilih satu yang paling dekat dengan situasi anda. Lima medan di bawah terisi, dan anda ubah suai mengikut keadaan sebenar.', 'Pick the one closest to your situation. The five fields below are filled in and you adapt them to your real situation.')}</p>
+  <div class="pick-grid">${M.CONTOH.map((c, i) => `<button class="pick-card" data-a="pick-contoh" data-id="${esc(c.id)}"><span class="pn">${i + 1}</span><span class="pt"><b>${esc(c.t.m)}</b><i class="en blk">${esc(c.t.e)}</i></span></button>`).join('')}</div></details>`;
+}
 function pageTNA() {
   const subs = [B('Isu & konteks', 'Issue & context'), B('Prestasi', 'Performance'), B('Punca', 'Root cause'), B('Dokumen TNA', 'TNA document')];
   const head = `<div class="wrap"><p class="eyebrow">${bi('Langkah 1 daripada 3', 'Step 1 of 3')} · TNA (Training Needs Analysis)</p><h1>Apa <em>masalahnya?</em><span class="enh">What is the problem?</span></h1>
   <p class="intro">${bib('Tulis dengan bahasa anda sendiri. Tak pasti? Pilih "Tak pasti". Itu pun jawapan yang berguna.', 'Write in your own words. Not sure? Choose "Not sure". That is a useful answer too.')}</p>
-  ${S.ex ? '<div class="warn">' + bib('Anda menggunakan contoh. Gantikan dengan isu sebenar anda sebelum membentang.', 'You are using an example. Replace it with your real issue before presenting.') + '</div>' : ''}
+  ${S.ex ? '<div class="warn exbanner">' + bib('Ini contoh. Ubah suai ikut situasi sebenar anda sebelum membentang.', 'This is an example. Adapt it to your real situation before presenting.') + '</div>' : ''}
   <nav class="subnav" aria-label="Skrin TNA / TNA screens">${subs.map((s, i) => `<button class="${i === tnaStep ? 'on' : ''} ${i < tnaStep ? 'done' : ''}" data-sub="${i}" ${i === tnaStep ? 'aria-current="step"' : ''}><b>${i + 1}</b><span>${esc(s.m)}<i class="en blk">${esc(s.e)}</i></span></button>`).join('')}</nav>`;
   if (tnaStep === 3) return head + `<div class="card"><div class="doc" id="tnadoc">${M.tnaHTML(S)}</div></div>${infoBox()}${tnaAIBox()}<div class="nav-row"><button class="btn" data-sub="2">← ${bi('Kembali', 'Back')}</button><a class="btn primary" href="#pitch">${bi('Seterusnya: PITCH', 'Next: PITCH')} →</a></div></div>`;
   let body = '';
-  if (tnaStep === 0) body = `<div class="card"><h2>${bi('Ceritakan isu anda', 'Tell us about the issue')}</h2><p class="sub">${bib('Satu isu sahaja. Mulakan dengan apa yang mengganggu kerja.', 'One issue only. Start with what disrupts the work.')}</p>
-      ${ftext('isu', ['Apa masalah yang berlaku?', 'What is the problem?'], ['Apa yang mengganggu kerja.', 'What disrupts the work.'], 'Serahan kerja Sales kepada Operations kerap tidak lengkap.')}
-      ${ftext('kesan', ['Apa kesannya kepada organisasi?', 'What is the effect on the organisation?'], ['Kos, masa, pelanggan, atau matlamat (KPI) yang terjejas.', 'Cost, time, customers or goals (KPIs) affected.'], 'Operations kehilangan masa, pesanan pelanggan lambat.', 2)}
-      ${ftext('pihak', ['Siapa yang terlibat?', 'Who is involved?'], ['Peranan, anggaran bilangan dan tahap pengalaman.', 'Roles, approximate number and experience level.'], '12 pegawai Sales dan 8 Operations, kebanyakannya baharu.', 2)}
+  if (tnaStep === 0) body = pickBox() + `<div class="card"><h2>${bi('Ceritakan isu anda', 'Tell us about the issue')}</h2><p class="sub">${bib('Satu isu sahaja. Mulakan dengan apa yang mengganggu kerja.', 'One issue only. Start with what disrupts the work.')}</p>
+      ${ftext('isu', ['Apa masalah yang berlaku?', 'What is the problem?'], ['Apa yang mengganggu kerja.', 'What disrupts the work.'], 'Staf lama tidak mahu membimbing staf baharu.')}
+      ${ftext('kesan', ['Apa kesannya kepada organisasi?', 'What is the effect on the organisation?'], ['Kos, masa, pelanggan, atau matlamat (KPI) yang terjejas.', 'Cost, time, customers or goals (KPIs) affected.'], 'Staf baharu lambat faham tugas dan kerap membuat kesilapan.', 2)}
+      ${ftext('pihak', ['Siapa yang terlibat?', 'Who is involved?'], ['Peranan, anggaran bilangan dan tahap pengalaman.', 'Roles, approximate number and experience level.'], 'Lima staf lama dan sepuluh staf baharu dalam jabatan operasi.', 2)}
       ${industriSelect()}</div>`;
   if (tnaStep === 1) body = `<div class="card"><h2>${bi('Jurang prestasi', 'Performance gap')}</h2><p class="sub">${bib('Jurang ialah beza antara apa yang sepatutnya berlaku dan apa yang sebenarnya berlaku.', 'A gap is the difference between what should happen and what actually happens.')}</p>
-      ${ftext('standard', ['Apa yang sepatutnya berlaku?', 'What should happen?'], ['Standard kerja yang betul.', 'The correct work standard.'], 'Setiap serahan menyebut hasil, PIC dan tarikh siap.')}
-      ${ftext('contoh', ['Apa yang sebenarnya berlaku? Beri satu contoh.', 'What actually happens? Give one example.'], ['Termasuk berapa kerap, dan rekod yang ada.', 'Include how often, and any records.'], 'Permintaan tanpa tarikh siap, beberapa kali seminggu; ada e-mel sebagai rekod.', 4)}</div>
+      ${ftext('standard', ['Apa yang sepatutnya berlaku?', 'What should happen?'], ['Standard kerja yang betul.', 'The correct work standard.'], 'Setiap staf baharu ada mentor dan boleh membuat tugas asas dalam empat minggu.')}
+      ${ftext('contoh', ['Apa yang sebenarnya berlaku? Beri satu contoh.', 'What actually happens? Give one example.'], ['Termasuk berapa kerap, dan rekod yang ada.', 'Include how often, and any records.'], 'Staf baharu bertanya cara menyiapkan laporan, staf lama menjawab "tengok sendiri dulu". Hampir setiap minggu.', 4)}</div>
       <div class="card"><h2>${bi('Berapa kos masalah ini?', 'What does this problem cost?')} <span class="opt">${bi('pilihan', 'optional')}</span></h2><p class="sub">${bib('Planner hanya mengira daripada angka anda dan tidak menganggar sendiri. Biar kosong jika belum tahu.', 'The planner only calculates from your figures and never estimates on its own. Leave blank if unknown.')}</p>
         <div class="row3">${fnum('kes', ['Kes sebulan', 'Cases a month'], ['Berapa kerap ia berlaku.', 'How often it happens.'], '130')}${fnum('minit', ['Minit hilang setiap kes', 'Minutes lost per case'], ['Masa yang terbuang.', 'Time wasted.'], '20')}${fnum('kadar', ['Kos sejam purata (RM)', 'Average cost per hour (RM)'], ['Gaji dan elaun sejam.', 'Hourly pay and allowances.'], '40')}</div></div>`;
   if (tnaStep === 2) body = `<div class="card"><h2>${bi('Semak punca', 'Check the root cause')}</h2><p class="sub">${bib('Enam faktor daripada Behavior Engineering Model (Gilbert). Faktor persekitaran disemak dahulu.', 'Six factors from the Behavior Engineering Model (Gilbert). Environment factors are checked first.')}</p>
@@ -350,7 +356,7 @@ function exportPDF() {
 /* ---------- peristiwa ---------- */
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.f && t.type !== 'radio') { S[t.dataset.f] = t.value; save(); refresh(); }
+  if (t.dataset.f && t.type !== 'radio') { S[t.dataset.f] = t.value; if (S.ex && ['isu', 'pihak', 'kesan', 'contoh', 'standard'].includes(t.dataset.f)) { S.ex = false; const eb = $('.exbanner'); if (eb) eb.remove(); } save(); refresh(); }
   if (t.dataset.t) {
     ensureTasks(); const x = S.tasks.find(a => a.id === t.dataset.t); if (!x) return;
     x[t.dataset.k] = t.value;
@@ -392,7 +398,12 @@ document.addEventListener('click', e => {
   const tab = e.target.closest('[data-tab]'); if (tab) { pitchTab = tab.dataset.tab; $('#pitch-pv').innerHTML = pitchPreview(); return; }
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
   $('#menu').classList.remove('open');
-  if (a === 'example') { const go = () => { S = M.exampleData(); tnaStep = 0; save(); location.hash = 'tna'; render(true); }; (M.has(S.isu) || M.has(S.contoh) || S.tasks) ? ask('Gunakan contoh? <i class="en">Use the example?</i>', 'Isian semasa akan diganti dengan contoh. Muat turun sandaran dahulu jika anda mahu menyimpannya. <i class="en blk">Your current entries will be replaced by the example. Download a backup first if you want to keep them.</i>', go) : go(); }
+  if (a === 'example') { openPick = true; tnaStep = 0; location.hash = 'tna'; render(true); }
+  if (a === 'pick-contoh') {
+    const id = b.dataset.id, hasText = M.has(S.isu) || M.has(S.pihak) || M.has(S.kesan) || M.has(S.contoh) || M.has(S.standard);
+    const go = () => { S = M.applyContoh(S, id); openPick = false; save(); render(); toast('Contoh dimuatkan. Ubah suai ikut situasi anda. <i class="en">Example loaded. Adapt it to your situation.</i>'); const f = $('#isu'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    (hasText && !S.ex) ? ask('Ganti isian dengan contoh? <i class="en">Replace your text with the example?</i>', 'Teks isu, kesan, pihak, standard dan contoh akan diganti. Jawapan semakan dan angka kos kekal. Muat turun sandaran dahulu jika perlu. <i class="en blk">Your issue, effect, people, standard and example text will be replaced. Your check answers and cost figures stay. Download a backup first if needed.</i>', go) : go();
+  }
   if (a === 'reset') ask('Mulakan baharu? <i class="en">Start new?</i>', 'Pelan semasa akan dikosongkan. Muat turun sandaran dahulu jika perlu. <i class="en blk">Your current plan will be cleared. Download a backup first if needed.</i>', () => { S = M.defaults(); tnaStep = 0; save(); location.hash = 'mula'; render(true); });
   if (a === 'clear') ask('Padam semua data? <i class="en">Delete all data?</i>', 'Semua jawapan dan checklist pada peranti ini akan dipadam. Tidak boleh dibatalkan. <i class="en blk">All answers and checklists on this device will be deleted. This cannot be undone.</i>', () => { try { [M.KEY, ...M.OLD_KEYS].forEach(k => localStorage.removeItem(k)); } catch (e) { } S = M.defaults(); tnaStep = 0; location.hash = 'mula'; render(true); toast('Semua data dipadam. <i class="en">All data deleted.</i>'); });
   if (a === 'backup') download(JSON.stringify(Object.assign({ version: 6 }, S), null, 2), 'MOVE-sandaran-backup.json', 'application/json');
