@@ -2,7 +2,7 @@
 /* MOVE YOUR TEAM Planner: antara muka dua bahasa (Melayu + English) */
 const M = Move, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)], esc = M.esc, B = M.B;
 const ROUTES = ['mula', 'tna', 'pitch', 'plan', 'hasil', 'bantuan'];
-let S = M.defaults(), storageOK = true, pitchTab = 'skrip', tnaStep = 0, openPick = false, dlURL = null, job = null, lastSaved = null;
+let S = M.defaults(), storageOK = true, pitchTab = 'skrip', tnaStep = 0, openPick = false, aiNote = '', dlURL = null, job = null, lastSaved = null;
 const bi = (m, e) => esc(m) + ' <i class="en">' + esc(e) + '</i>';
 const bib = (m, e) => esc(m) + '<i class="en blk">' + esc(e) + '</i>';
 const bx = x => bib(x.m, x.e);
@@ -159,10 +159,24 @@ function pitchPreview() {
   if (pitchTab === 'skrip') body = `<div class="tip"><b>${bi('Petua', 'Tip')}:</b> ${bx(PI.tip)}</div><p class="hint" style="margin-bottom:6px">${bib('Baris bermula "EN:" ialah terjemahan English. Anda boleh sunting terus.', 'Lines starting with "EN:" are the English translation. You can edit directly.')}</p><textarea id="skrip" rows="15" data-skrip aria-label="Skrip dua minit / Two-minute script">${esc(PI.skrip)}</textarea>
     <div class="counter ${PI.kata > 320 ? 'over' : ''}" id="kata">${PI.kata} ${bi('patah perkataan (Melayu)', 'words (Malay)')} · ${bi('sasaran', 'target')} ~260</div>
     ${M.has(S.skripEdit) ? `<button class="btn sm" data-a="skrip-reset" style="margin-top:8px">${bi('Set semula skrip', 'Reset script')}</button>` : ''}
-    <div class="ai-row"><p><b>${bi('Mahu bunyi lebih tajam?', 'Want it to sound sharper?')}</b> ${bi('Salin prompt, tampal ke AI, kemudian tampal skrip baharu dalam kotak di atas.', 'Copy the prompt, paste it into the AI, then paste the new script in the box above.')}</p><div class="cta-row" style="margin:8px 0 0"><button class="btn gold sm" data-a="ai-copy">${bi('Salin prompt AI', 'Copy AI prompt')}</button><a class="btn sm" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="btn sm" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a></div></div>`;
+    <p class="hint" style="margin-top:12px">${bib('Mahu lebih gempak? Guna kad ChatGPT atau Claude di sebelah kiri.', 'Want it punchier? Use the ChatGPT or Claude card on the left.')}</p>`;
   if (pitchTab === 'slaid') body = `<div class="slides">${PI.slaid.map((s, i) => `<div class="slide"><span class="no">${bi('SLAID', 'SLIDE')} ${i + 1}</span><h4>${bx(s.tajuk)}</h4>${li(s.poin)}</div>`).join('')}</div><p class="empty-note" style="margin-top:10px">${bi('Muat turun sebagai PowerPoint di halaman Pelan Saya.', 'Download as PowerPoint on the My plan page.')}</p>`;
-  if (pitchTab === 'qa') body = `<p style="font-size:13.5px;color:var(--muted);margin-bottom:10px">${bi('Bersedia untuk tiga soalan ini.', 'Be ready for these three questions.')}</p><div class="qa">${PI.qa.map((q, i) => `<details ${i === 0 ? 'open' : ''}><summary>${i + 1}. ${bx(q.s)}</summary><p>${bx(q.j)}</p></details>`).join('')}</div>`;
+  if (pitchTab === 'qa') body = `<p style="font-size:13.5px;color:var(--muted);margin-bottom:10px">${bi('Bersedia untuk lima soalan ini.', 'Be ready for these five questions.')}</p><div class="qa">${PI.qa.map((q, i) => `<details ${i === 0 ? 'open' : ''}><summary>${i + 1}. ${bx(q.s)}</summary><p>${bx(q.j)}</p></details>`).join('')}</div>`;
   return `<div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-tab="${k}" class="${pitchTab === k ? 'on' : ''}" aria-selected="${pitchTab === k}">${bi(l.m, l.e)}</button>`).join('')}</div><div class="pv-body" id="pitch-body">${body}</div>`;
+}
+function aiPitchBox() {
+  const g = S.gaya || 'cerita';
+  return `<details class="ai" style="margin-bottom:16px" ${M.has(S.skripEdit) && !aiNote ? '' : 'open'}><summary>${bi('Mahu pitch lebih gempak? Guna ChatGPT atau Claude', 'Want a punchier pitch? Use ChatGPT or Claude')} <span class="tag-opt">${bi('pilihan', 'optional')}</span></summary>
+  <p class="aip">${bib('Planner sudah menjana pitch penuh tanpa AI. Langkah ini menulis semula supaya lebih menarik. "Gempak" bermaksud bahasa yang lebih kuat, bukan lebih banyak angka: AI dilarang mencipta angka atau fakta.', 'The planner has already built a full pitch without AI. This step rewrites it to be more engaging. "Punchy" means stronger language, not more numbers: the AI is told not to invent figures or facts.')}</p>
+  <h4>${bi('1. Pilih gaya', '1. Choose a style')}</h4>
+  <div class="chips" role="radiogroup" aria-label="Gaya / Style">${Object.entries(M.GAYA).map(([k, v]) => `<button type="button" class="chip ${g === k ? 'on' : ''}" data-a="gaya" data-v="${k}" role="radio" aria-checked="${g === k}">${esc(v.t.m)}<i class="en blk">${esc(v.t.e)}</i></button>`).join('')}</div>
+  <div class="ai-steps"><div><b>2.</b> ${bi('Salin prompt dan tampal ke ChatGPT atau Claude.', 'Copy the prompt and paste it into ChatGPT or Claude.')}</div><div><b>3.</b> ${bi('Salin skrip baharu daripada AI.', 'Copy the new script from the AI.')}</div><div><b>4.</b> ${bi('Tampal di bawah, tekan "Guna skrip ini".', 'Paste below and press "Use this script".')}</div></div>
+  <div class="cta-row" style="margin:0 0 12px"><button class="btn primary sm" data-a="ai-copy">${bi('Salin prompt skrip', 'Copy script prompt')}</button><a class="btn sm" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="btn sm" href="https://claude.ai/" target="_blank" rel="noopener">Claude</a></div>
+  <textarea id="skripai" placeholder="Tampal skrip daripada AI di sini… / Paste the AI script here…" aria-label="Skrip daripada AI / Script from the AI"></textarea>
+  <div class="cta-row" style="margin:10px 0 0"><button class="btn sm gold" data-a="ai-skrip-apply">${bi('Guna skrip ini', 'Use this script')}</button></div><div class="ai-msg ${aiNote ? 'bad' : ''}" id="ai-skrip-msg" role="status">${aiNote}</div>
+  <p class="sub" style="font-size:13.5px;margin-top:10px">${bib('Untuk slaid dan soalan bos, salin prompt dan gunakan jawapan AI sebagai rujukan.', 'For the slides and boss questions, copy the prompt and use the AI answer as a reference.')}</p>
+  <div class="cta-row" style="margin:6px 0 0"><button class="btn sm" data-a="ai-slides-copy">${bi('Salin prompt 5 slaid', 'Copy 5-slides prompt')}</button><button class="btn sm" data-a="ai-qa-copy">${bi('Salin prompt soalan bos', 'Copy boss-questions prompt')}</button></div>
+  <p class="sub" style="font-size:13.5px;margin-top:10px">${bib('Prompt mengandungi ringkasan isu anda. Jangan guna jika maklumat itu sulit.', 'The prompt contains a summary of your issue. Do not use it if that information is confidential.')}</p></details>`;
 }
 function pagePitch() {
   return `<div class="wrap"><p class="eyebrow">${bi('Langkah 2 daripada 3', 'Step 2 of 3')} · PITCH</p><h1>Apa nak <em>diminta?</em><span class="enh">What to ask for?</span></h1>
@@ -174,6 +188,7 @@ function pagePitch() {
     <div class="card"><h2>${bi('Kos penyelesaian', 'Cost of the solution')} <span class="opt">${bi('pilihan', 'optional')}</span></h2><p class="sub">${bib('Biar kosong jika belum tahu. Planner mengira kos, penjimatan dan tempoh balik modal (payback) daripada angka anda sahaja.', 'Leave blank if unknown. The planner calculates cost, saving and payback period from your figures only.')}</p>
       <div class="row3">${fnum('yuran', ['Yuran trainer dan bahan (RM)', 'Trainer fees and materials (RM)'], ['Daripada sebut harga anda.', 'From your quotation.'], '4800')}${fnum('peserta', ['Bilangan peserta', 'Number of participants'], ['Yang akan dilatih.', 'Who will be trained.'], '20')}${fnum('jam', ['Jam latihan setiap orang', 'Training hours per person'], ['Lalai 3.5 jam jika kosong.', 'Defaults to 3.5 hours if blank.'], '3.5')}</div>
       <div class="field" style="max-width:340px;margin-top:6px">${fnum('kurang', ['Andaian masalah berkurang (%)', 'Assumed reduction of the problem (%)'], ['Andaian anda. Lalai 50% jika kosong, belum disahkan.', 'Your assumption. Defaults to 50% if blank, unverified.'], '50')}</div></div>
+    ${aiPitchBox()}
     <div class="nav-row"><a class="btn" href="#tna">← TNA</a><a class="btn primary" href="#plan">${bi('Seterusnya: CHECKLIST', 'Next: CHECKLIST')} →</a></div>
   </div><aside><div class="sticky"><div class="pv"><div class="pv-head"><i></i>${bi('Pitch langsung', 'Live pitch')}</div><div id="pitch-pv">${pitchPreview()}</div></div></div></aside></div></div>`;
 }
@@ -187,7 +202,7 @@ function taskRow(t, i) {
   <button class="del" data-a="del-task" data-id="${esc(t.id)}" aria-label="Buang / Remove ${i + 1}" title="Buang / Remove">✕</button></div>`;
 }
 const staleHTML = () => (S.tasks && S.tasksSig && S.tasksSig !== sig()) ? '<div class="warn">' + bib('Anda telah menyunting checklist, dan tetapan di atas berubah selepas itu.', 'You edited the checklist, and the settings above changed afterwards.') + ' <button class="btn sm" data-a="regen">' + bi('Jana semula', 'Regenerate') + '</button></div>' : '';
-const qRow = (x, i) => `<label class="qa ${x.done ? 'done' : ''}"><input type="checkbox" data-q="${esc(x.key)}" ${x.done ? 'checked' : ''}><span class="qn">${i + 1}</span><span class="qt"><b>${esc(x.m)}</b>${x.e ? `<i class="en blk">${esc(x.e)}</i>` : ''}</span></label>`;
+const qRow = (x, i) => `<label class="qact ${x.done ? 'done' : ''}"><input type="checkbox" data-q="${esc(x.key)}" ${x.done ? 'checked' : ''}><span class="qn">${i + 1}</span><span class="qt"><b>${esc(x.m)}</b>${x.e ? `<i class="en blk">${esc(x.e)}</i>` : ''}</span></label>`;
 function pageCepat() {
   const Q = M.quick(S);
   return `<div class="wrap"><p class="eyebrow">${bi('Langkah 3 daripada 3', 'Step 3 of 3')} · CHECKLIST</p><h1>Senarai <em>tindakan</em><span class="enh">Action list</span></h1>
@@ -373,7 +388,7 @@ document.addEventListener('change', e => {
   if (t.dataset.f === 'bidang') { S.bidang = t.value; save(); render(); }
   if (t.dataset.q) {
     qToggle(t.dataset.q, t.checked); save();
-    if (route() === 'plan') { const row = t.closest('.qa'); if (row) row.classList.toggle('done', t.checked); }
+    if (route() === 'plan') { const row = t.closest('.qact'); if (row) row.classList.toggle('done', t.checked); }
     updateProgress();
   }
   if (t.dataset.done) {
@@ -414,7 +429,19 @@ document.addEventListener('click', e => {
   if (a === 'regen') ask('Jana semula checklist? <i class="en">Regenerate the checklist?</i>', 'Suntingan dan tanda siap akan diganti. <i class="en blk">Your edits and ticks will be replaced.</i>', () => { S.tasks = null; S.tasksSig = ''; S.qdone = {}; save(); render(); });
   if (a === 'mod') { S.mod = b.dataset.v === 'lengkap' ? 'lengkap' : 'cepat'; save(); render(true); }
   if (a === 'ai-info-copy') copyText(M.aiInfoPrompt(S));
+  if (a === 'gaya') { S.gaya = ['cerita', 'tegas', 'data'].includes(b.dataset.v) ? b.dataset.v : 'cerita'; save(); $$('[data-a=gaya]').forEach(c => { const on = c.dataset.v === S.gaya; c.classList.toggle('on', on); c.setAttribute('aria-checked', String(on)); }); }
   if (a === 'ai-copy') copyText(M.aiScriptPrompt(S));
+  if (a === 'ai-slides-copy') copyText(M.aiSlidesPrompt(S));
+  if (a === 'ai-qa-copy') copyText(M.aiQaPrompt(S));
+  if (a === 'ai-skrip-apply') {
+    const v = $('#skripai').value.replace(/```[a-z]*\n?/gi, '').trim(), msg = $('#ai-skrip-msg');
+    const marks = (v.match(/\[\d{1,2}:\d{2}\]/g) || []).length, ens = (v.match(/^EN:/gim) || []).length;
+    if (v.length < 200 || marks < 3 || ens < 3) { aiNote = ''; msg.className = 'ai-msg bad'; msg.innerHTML = bi('Skrip nampak tidak lengkap. Pastikan ada sekurang-kurangnya tiga perenggan bermasa seperti [0:00], dan baris "EN:".', 'The script looks incomplete. Make sure it has at least three timed paragraphs like [0:00], and "EN:" lines.'); return; }
+    const odd = M.unknownFigures(S, v);
+    S.skripEdit = v.slice(0, 12000); pitchTab = 'skrip'; save();
+    aiNote = odd.length ? bib('Skrip digunakan, tetapi semak angka ini yang tiada dalam jawapan anda: ' + odd.slice(0, 6).join(', ') + '. Buang atau sahkan sebelum membentang.', 'Script applied, but check these figures that are not in your answers: ' + odd.slice(0, 6).join(', ') + '. Remove or verify them before presenting.') : '';
+    render(); toast('Skrip AI digunakan. <i class="en">AI script applied.</i>');
+  }
   if (a === 'ai-tna-copy') copyText(M.aiTnaPrompt(S));
   if (a === 'ai-tna-apply') {
     const v = $('#tnaai').value.trim(), msg = $('#ai-msg');
