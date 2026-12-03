@@ -522,7 +522,11 @@ table.sh-tbl .tt{text-align:right;font-weight:900}
 var LOGO="{{LOGO}}";
 var $=function(s){return document.querySelector(s)}, $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 var LIVE=!!(window.google&&google.script&&google.script.run);
-var PARAMS=window.__PARAMS||{}, BASE=window.__BASE||"";
+var API_URL=window.__API||"";
+var REMOTE=!LIVE&&!!API_URL;
+var CETAK=LIVE||REMOTE;
+function qsParams(){var o={};try{new URLSearchParams(location.search).forEach(function(v,k){o[k]=v})}catch(e){}return o}
+var PARAMS=window.__PARAMS||(REMOTE?qsParams():{}), BASE=window.__BASE||(REMOTE?location.origin+location.pathname:"");
 var TZ="Asia/Kuala_Lumpur";
 
 /* ---------- storan tempatan ---------- */
@@ -573,7 +577,12 @@ function kira(r){var o={};for(var k in r)o[k]=r[k];o.s1=+r.s1;o.s2=+r.s2;o.s3=+r
 /* ---------- pelayan ---------- */
 function call(fn){var a=Array.prototype.slice.call(arguments,1);return new Promise(function(res,rej){var r=google.script.run.withSuccessHandler(res).withFailureHandler(rej);r[fn].apply(r,a)})}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
-var API=LIVE?{
+function post(body){return fetch(API_URL,{method:"POST",body:JSON.stringify(body),redirect:"follow"}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})}
+var API=REMOTE?{
+  hantar:function(r){return post({a:"hantar",r:r})},
+  senarai:function(k){return post({a:"senarai",k:k})},
+  padam:function(k,id){return post({a:"padam",k:k,id:id})}
+}:LIVE?{
   hantar:function(r){return call("hantarPenilaian",r)},
   senarai:function(k){return call("senaraiPenilaian",k)},
   padam:function(k,id){return call("padamPenilaian",k,id)}
@@ -585,7 +594,7 @@ var API=LIVE?{
 
 $$("img[data-logo]").forEach(function(i){i.src=LOGO});
 $$(".yr").forEach(function(e){e.textContent=new Date().getFullYear()});
-if(!LIVE)$("#demoBar").hidden=false;
+if(!CETAK)$("#demoBar").hidden=false;
 
 /* ================= BORANG ================= */
 var sesi=sget("sp.sesi",{});
@@ -719,7 +728,7 @@ renderSesi();renderSkor();renderRecent();flush();
 var PN={kunci:null,rows:[],kod:null,tab:"keputusan",auto:null,open:{}};
 function bukaPanel(){
   $("#vBorang").hidden=true;$("#vPanel").hidden=false;window.scrollTo(0,0);
-  if(!LIVE){$("#loginHint").textContent="Pratonton: taip apa-apa kunci untuk mencuba. Dalam versi live, kunci sebenar ditetapkan dalam Code.gs.";$("#pDemo").hidden=false;$("#pDemoClr").hidden=false;$("#printNote1").textContent="Butang cetak dan PDF berfungsi dalam versi live. Di sini anda melihat pratonton laporan.";$("#printNote2").textContent="Butang cetak berfungsi dalam versi live.";$("#printLapor").disabled=true;$("#printSlip").disabled=true}
+  if(!CETAK){$("#loginHint").textContent="Pratonton: taip apa-apa kunci untuk mencuba. Dalam versi live, kunci sebenar ditetapkan dalam Code.gs.";$("#pDemo").hidden=false;$("#pDemoClr").hidden=false;$("#printNote1").textContent="Butang cetak dan PDF berfungsi dalam versi live. Di sini anda melihat pratonton laporan.";$("#printNote2").textContent="Butang cetak berfungsi dalam versi live.";$("#printLapor").disabled=true;$("#printSlip").disabled=true}
   var kl=sget("sp.kunci",null),k=kl||ssget("sp.kunci");
   if(kl)$("#pIngat").checked=true;
   if(k){masuk(k,true)}else{$("#loginCard").hidden=false;$("#panelBody").hidden=true;setTimeout(function(){$("#pKunci").focus()},100)}
@@ -795,7 +804,7 @@ function renderPanel(){
   if(PN.tab==="jemput")renderJemput();
 }
 
-function kosong(){return '<div class="card empty"><b>Belum ada penilaian</b>Kongsi link fasilitator di tab Jemput fasilitator. Keputusan akan muncul di sini sebaik sahaja borang pertama dihantar.'+(LIVE?"":'<br><br><button class="btn red sm" id="demoInline">Isi data contoh</button>')+'</div>'}
+function kosong(){return '<div class="card empty"><b>Belum ada penilaian</b>Kongsi link fasilitator di tab Jemput fasilitator. Keputusan akan muncul di sini sebaik sahaja borang pertama dihantar.'+(CETAK?"":'<br><br><button class="btn red sm" id="demoInline">Isi data contoh</button>')+'</div>'}
 
 function renderKeputusan(g){
   var el=$("#tabKeputusan");
@@ -899,7 +908,7 @@ function renderSlip(g){
 
 /* ---------- cetak ---------- */
 function cetak(id){
-  if(!LIVE)return;
+  if(!CETAK)return;
   var root=$("#printRoot");root.innerHTML=$(id).innerHTML;
   setTimeout(function(){try{window.print()}catch(e){}},80);
 }
@@ -921,7 +930,7 @@ $("#jGo").addEventListener("click",function(){
   $("#jKod").value=k;
   var base=BASE||"https://script.google.com/macros/s/ID-ANDA/exec";
   linkSemasa=base+"?k="+encodeURIComponent(k)+"&p="+encodeURIComponent(p)+"&t="+encodeURIComponent(t);
-  $("#jLink").hidden=false;$("#jLink").textContent=LIVE?linkSemasa:linkSemasa+"  (contoh: link sebenar muncul dalam versi live)";
+  $("#jLink").hidden=false;$("#jLink").textContent=CETAK?linkSemasa:linkSemasa+"  (contoh: link sebenar muncul dalam versi live)";
   $("#jCopy").hidden=false;$("#jQr").hidden=false;$("#jQrTitle").textContent=p;$("#jQrSub").textContent=tarikhPanjang(t)+" · Kod "+k;
   try{var q=qrcode(0,"M");q.addData(linkSemasa);q.make();$("#jQrSvg").innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$("#jQrSvg").textContent="QR tidak dapat dijana. Guna link di sebelah."}
 });
@@ -933,7 +942,7 @@ $("#jCopy").addEventListener("click",function(){
 
 /* ---------- data contoh (pratonton sahaja) ---------- */
 function isiDemo(){
-  if(LIVE)return;
+  if(CETAK)return;
   var nama=["Aisyah Humaira","Muhammad Haziq","Nur Iman Sofea","Adam Rayyan","Siti Khadijah","Luqman Hakim","Nurul Ain","Amirul Faiz","Hannah Damia","Irfan Danish","Zara Alya","Umar Zikri"];
   var kuat=KUAT,baiki=BAIKI,db=sget("sp.demo",[]);
   nama.forEach(function(n,i){

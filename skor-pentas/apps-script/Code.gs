@@ -81,6 +81,23 @@ function simpanSandaran_(html) {
   props.setProperty('bk_hash', hash);
 }
 
+/* ===================== API UNTUK HOSTING SENDIRI ===================== */
+
+/** Dipanggil oleh halaman yang dihoskan di laman web Abg Badr (contoh akademiampac.com/skorpentas). */
+function doPost(e) {
+  let out;
+  try {
+    const b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (b.a === 'hantar') out = hantarPenilaian(b.r);
+    else if (b.a === 'senarai') out = senaraiPenilaian(b.k);
+    else if (b.a === 'padam') out = padamPenilaian(b.k, b.id);
+    else out = { ok: false, err: 'aksi' };
+  } catch (err) {
+    out = { ok: false, err: 'pelayan' };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
 /* ===================== STOR DATA ===================== */
 
 function buku_() {
