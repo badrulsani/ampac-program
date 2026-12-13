@@ -60,6 +60,16 @@ def recent_posts(days):
         yield post
 
 
+SKIP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "skip.txt")
+
+
+def skipped():
+    """Comment ids Abg Badr chose not to answer (one per line, # comments ok)."""
+    if not os.path.exists(SKIP_FILE):
+        return set()
+    return {ln.split("#")[0].strip() for ln in open(SKIP_FILE)} - {""}
+
+
 def pending(days):
     """Comments with no reply from OWNER yet.
 
@@ -67,6 +77,7 @@ def pending(days):
     under OWNER's own replies (follow-ups in a conversation).
     """
     out = []
+    skip = skipped()
     for post in recent_posts(days):
         convo = list(paged(
             f"{post['id']}/conversation",
@@ -77,7 +88,7 @@ def pending(days):
         answered = {c.get("replied_to", {}).get("id")
                     for c in convo if c.get("username") == OWNER}
         for c in convo:
-            if c.get("username") == OWNER or c["id"] in answered:
+            if c.get("username") == OWNER or c["id"] in answered or c["id"] in skip:
                 continue
             if c.get("hide_status") not in (None, "NOT_HUSHED"):
                 continue
