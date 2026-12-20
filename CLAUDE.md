@@ -19,4 +19,7 @@ Abg Badr, CEO AMPAC Human Development Sdn Bhd. Trainer, speaker, coach dan conte
 ## Preferences
 - **WAJIB: Dalam semua content, Abg Badr membahasakan diri sebagai "Abg Badr", BUKAN "saya".** Contoh: "Abg Badr perasan...", bukan "Saya perasan...". Pengecualian hanya untuk skrip/dialog yang pembaca sendiri akan sebut (contoh: "Saya janji 10 minit ni berbaloi").
 - LinkedIn: BM santai bercampur istilah English, numbered points, tutup dengan soalan CTA, 5 hashtag termasuk #AbgBadr. Post pada 8:30 pagi waktu Malaysia, hari bekerja.
+- **LinkedIn pillars (sejak 20 Dis 2026):** Leadership, Leadership Communication, Career Advice for Top Leaders, Workplace yang lebih baik, Generational Gap di tempat kerja, Refleksi Peribadi. **JANGAN** buat topik Sales, Takaful atau Parenting di LinkedIn (reach paling rendah, 10 hingga 12).
+- LinkedIn cadence: maksimum 3 post seminggu, sekurang-kurangnya sehari jarak antara post. Post hari-hari (14 hingga 18 Dis) menjatuhkan reach.
+- Sentiasa semak hari dalam minggu dengan `date` sebelum sebut hari (pernah tersilap label hari).
 - Elak terlalu banyak dash, emoji dan nada AI/brosur murah.
