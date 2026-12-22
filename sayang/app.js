@@ -379,12 +379,12 @@ function fasilitator() {
     '<div class="band nop"><div class="in"><h1 style="color:var(--c)">Panel fasilitator</h1><p class="lead">Pilih edisi, beri kod program, paparkan QR. Graf dewan hanya menunjukkan data kumpulan, tanpa nama.</p><div class="dua"><div class="min">' +
     '<label for="fe">Edisi<select id="fe">' + NAMA_ED.map(function (k) { return '<option value="' + k + '"' + (S.e === k ? " selected" : "") + '>' + EDISI[k].n + '</option>'; }).join("") + '</select></label>' +
     '<label for="fp">Kod program (huruf dan nombor sahaja)<input id="fp" maxlength="30" autocomplete="off" placeholder="Contoh: KELUARGA2712" value="' + esc(S.p || "") + '"></label>' +
-    '<label for="fu">Pautan portal<input id="fu" autocomplete="off" value="' + esc(S.u || TETAPAN.URL) + '"></label><p class="kod" id="fl"></p><button class="lnk" style="justify-self:start" id="fsl">Salin pautan peserta</button></div><div class="qr" id="fq"></div></div></div></div>' +
+    '<label for="fu">Pautan portal<input id="fu" autocomplete="off" value="' + esc(TETAPAN.URL) + '"></label><p class="kod" id="fl"></p><button class="lnk" style="justify-self:start" id="fsl">Salin pautan peserta</button></div><div class="qr" id="fq"></div></div></div></div>' +
     '<div class="band lem nop"><div class="in"><h2>Graf dewan</h2><div class="dua"><div class="min"><h3>Secara langsung</h3>' +
     (TETAPAN.API ? '<label for="fk">Kunci fasilitator<input id="fk" type="password" autocomplete="off"></label><div class="bar"><button class="btn" id="fm">Muat graf</button><label class="sem" for="fa"><input type="checkbox" id="fa"><span>Muat semula setiap 20 saat</span></label></div>' : '<p>Belum aktif. Pasang Google Apps Script dahulu dan isi pautannya dalam <b>config.js</b>. Sementara itu, guna cara tampal kod.</p>') +
     '<p class="ral" id="fr" role="alert"></p></div><div class="min"><h3>Tampal kod</h3><label for="ft">Kod daripada peserta. Nama akan dibuang.<textarea id="ft" rows="4" placeholder="SYG... (satu atau banyak)"></textarea></label><div class="bar"><button class="btn gar" id="fb">Bina graf</button><button class="lnk" id="fc">Lihat data contoh</button></div></div></div></div></div><div id="grf"></div>' + KAKI);
   function kemas() {
-    var o = { e: $("fe").value, p: kodProg($("fp").value), u: $("fu").value.trim() || TETAPAN.URL }; simpan("sayang_fasi", o);
+    var o = { e: $("fe").value, p: kodProg($("fp").value), u: $("fu").value.trim() || TETAPAN.URL }; simpan("sayang_fasi", { e: o.e, p: o.p });
     var u = o.u.split(/[?#]/)[0] + "?e=" + o.e + (o.p ? "&p=" + o.p : ""); $("fl").textContent = u; warna(o.e);
     var q = qrcode(0, "M"); q.addData(u); q.make(); $("fq").innerHTML = q.createSvgTag({ cellSize: 8, margin: 16, scalable: true }); return u;
   }

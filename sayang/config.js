@@ -4,5 +4,7 @@
    Jangan letak kunci fasilitator di sini. Kunci disimpan dalam Script Properties sahaja. */
 var TETAPAN = {
   API: "",
-  URL: "https://akademiampac.com/sayang/"
+  URL: /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname)
+    ? location.origin + location.pathname.replace(/[^\/]*$/, "") // ikut alamat tempat portal dipasang
+    : "https://badrulsani.com/sayang/"
 };
