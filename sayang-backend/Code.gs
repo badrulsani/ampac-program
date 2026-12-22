@@ -10,7 +10,7 @@ function helaian_() {
   if (!h) {
     h = ss.insertSheet(HELAIAN);
     var k = ["Masa", "ID", "Program", "Edisi"];
-    ["Terima", "Beri", "Terluka"].forEach(function (b) { ["Sebut", "Ada", "Yakinkan", "Angkat", "Nampak", "Genggam"].forEach(function (n) { k.push(b + " " + n); }); });
+    ["Terima", "Beri", "Terluka"].forEach(function (b) { ["Onde-onde", "Kuih Lapis", "Seri Muka", "Karipap", "Kuih Koci", "Pulut Panggang"].forEach(function (n) { k.push(b + " " + n); }); });
     h.appendRow(k); h.setFrozenRows(1);
   }
   return h;
