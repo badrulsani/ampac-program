@@ -113,14 +113,13 @@ function mula(ed) {
     (tunggu ? '<p class="not"><b>' + esc(tunggu.nm || "Seseorang") + ' sedang menunggu jawapan ' + anda(ed) + '.</b> Selepas siap, Laporan Berdua terbuka terus.</p>' : "") +
     '<h2>Sebelum mula</h2><label for="nm">Nama panggilan ' + anda(ed) + '<input id="nm" maxlength="24" autocomplete="off" required placeholder="Contoh: Aisyah"></label>' +
     '<label for="lw">' + e.labelLawan + '<input id="lw" maxlength="24" autocomplete="off" placeholder="' + e.phLawan + '"></label>' +
-    '<label class="sem" for="ok"><input type="checkbox" id="ok"><span>' + (r ? "Umur saya 13 hingga 19 tahun. Jika bawah 18, mak ayah atau penjaga tahu saya menjawab ujian ini. " : "") + 'Saya faham ini alat refleksi, bukan diagnosis atau nasihat profesional, dan saya sudah membaca penafian di bawah. Keputusan disimpan dalam peranti ini dan hanya dikongsi jika saya sendiri menghantarnya.</span></label>' +
-    (hantar ? '<label class="sem" for="kg"><input type="checkbox" id="kg"><span>Masukkan skor saya ke dalam graf program, <b>tanpa nama</b>. Fasilitator hanya nampak purata kumpulan. (Pilihan)</span></label>' : "") +
+    '<label class="sem" for="ok"><input type="checkbox" id="ok"><span>' + (r ? "Umur saya 13 hingga 19 tahun. Jika bawah 18, mak ayah atau penjaga tahu saya menjawab ujian ini. " : "") + 'Saya faham ini alat refleksi, bukan diagnosis atau nasihat profesional, dan saya sudah membaca penafian di bawah. ' + (hantar ? "Skor saya akan masuk ke graf program <b>tanpa nama</b>, dan fasilitator hanya nampak purata kumpulan. Nama dan laporan penuh kekal dalam peranti ini." : "Keputusan disimpan dalam peranti ini dan hanya dikongsi jika saya sendiri menghantarnya.") + '</span></label>' +
     '<button class="btn" disabled id="go">Mula jawab</button><p class="sof kec">Jawab ikut apa yang betul-betul berlaku, bukan apa yang sepatutnya. Tiada jawapan betul atau salah.</p>' + penafian() + '</form></div>' + KAKI);
   function cek() { $("go").disabled = !($("nm").value.trim() && $("ok").checked); }
   $("nm").oninput = cek; $("ok").onchange = cek;
   $("fm").onsubmit = function (ev) {
     ev.preventDefault(); cek(); if ($("go").disabled) return;
-    K = { ed: ed, nm: namaBersih($("nm").value) || "Saya", lw: namaBersih($("lw").value), p: PROG, kg: !!($("kg") && $("kg").checked), j: [], i: 0, pt: "t" };
+    K = { ed: ed, nm: namaBersih($("nm").value) || "Saya", lw: namaBersih($("lw").value), p: PROG, kg: !!(PROG && TETAPAN.API), j: [], i: 0, pt: "t" };
     sesi("sayang_kuiz", K); location.hash = "soalan";
   };
 }

@@ -20,7 +20,7 @@ Bila `Code.gs` diubah kemudian hari: Deploy > Manage deployments > Edit > **New 
 ## C. Guna dalam program
 1. Panel fasilitator: `https://akademiampac.com/sayang/#fasilitator`
 2. Pilih edisi dan tulis kod program baharu, contohnya `KELUARGA2712`. Paparkan QR.
-3. Minta peserta tandakan pilihan "Masukkan skor saya ke dalam graf program". Ia pilihan mereka.
+3. Peserta imbas QR dan jawab. Skor masuk ke graf secara automatik, tanpa nama. Hal ini dinyatakan dalam kotak persetujuan sebelum ujian bermula. Yang masuk tanpa QR atau kod program tidak dikira.
 4. Isi kunci dan tekan Muat graf. Graf keluar selepas 5 orang menjawab.
 5. Tanpa Google Sheet: kumpul kod peserta (SYG...) dan tampal di panel.
 
