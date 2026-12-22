@@ -184,7 +184,7 @@ var EDISI = {
       { t: ["Saya suka bila mak ayah ingat benda kecil yang saya minat.", "Hadiah kecil yang kena dengan saya buat saya rasa difahami.", "Saya terasa bila mereka tak perasan saya tengah tak okey."],
         b: ["Saya perasan bila ahli keluarga saya penat atau sedih.", "Saya simpan atau bawa balik sesuatu untuk family."],
         l: "Saya perlu mereka perasan yang saya tak okey, walaupun saya diam.",
-        isi: "Orang yang perasan, ingat minat saya dan tanya khabar.", luka: "Cakap \u201caku okey\u201d, dan semua orang percaya.",
+        isi: "Orang yang perasan, ingat minat saya dan tanya khabar.", luka: "Cakap \u201csaya okey\u201d, dan semua orang percaya.",
         minta: "Kadang-kadang saya diam bukan sebab marah. Tanya la saya sekali lagi.", ayat: "Saya nampak mak ayah penat hari ini. Okey tak?",
         pujuk: "Tanya khabar saya sekali lagi, dengan ikhlas.",
         buat: ["Tanya \u201cpenat tak hari ini?\u201d kepada mak atau ayah.", "Simpankan makanan untuk ahli keluarga yang balik lambat.", "Cari tahu lagu atau makanan kegemaran mak ayah masa muda.", "Buat kad atau video ringkas tanpa menunggu hari jadi."] },
