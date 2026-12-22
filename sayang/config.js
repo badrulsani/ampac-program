@@ -6,5 +6,5 @@ var TETAPAN = {
   API: "",
   URL: /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname)
     ? location.origin + location.pathname.replace(/[^\/]*$/, "") // ikut alamat tempat portal dipasang
-    : "https://badrulsani.com/sayang/"
+    : "https://akademiampac.com/sayang/"
 };

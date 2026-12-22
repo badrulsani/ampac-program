@@ -1,9 +1,9 @@
 # Panduan pasang Portal S.A.Y.A.N.G.
 
 ## A. Naikkan portal (cPanel)
-1. Buka File Manager, masuk ke `public_html` bagi badrulsani.com.
+1. Buka File Manager, masuk ke `public_html` bagi akademiampac.com.
 2. Muat naik `sayang.zip` dan tekan Extract. Folder `sayang` akan muncul.
-3. Buka `https://badrulsani.com/sayang/`.
+3. Buka `https://akademiampac.com/sayang/`.
 
 Pada tahap ini ujian, laporan, kad, padanan kod dan QR sudah berfungsi.
 
@@ -18,7 +18,7 @@ Pada tahap ini ujian, laporan, kad, padanan kod dan QR sudah berfungsi.
 Bila `Code.gs` diubah kemudian hari: Deploy > Manage deployments > Edit > **New version**.
 
 ## C. Guna dalam program
-1. Panel fasilitator: `https://badrulsani.com/sayang/#fasilitator`
+1. Panel fasilitator: `https://akademiampac.com/sayang/#fasilitator`
 2. Pilih edisi dan tulis kod program baharu, contohnya `KELUARGA2712`. Paparkan QR.
 3. Minta peserta tandakan pilihan "Masukkan skor saya ke dalam graf program". Ia pilihan mereka.
 4. Isi kunci dan tekan Muat graf. Graf keluar selepas 5 orang menjawab.
