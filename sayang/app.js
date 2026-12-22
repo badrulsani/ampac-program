@@ -21,15 +21,17 @@ function salin(t) {
 }
 function namaBersih(s) { return String(s || "").replace(/[^\p{L}\p{N}' .@\/-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 24); }
 function kodProg(s) { return String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 30); }
-function bhs(ed, i) { var x = EDISI[ed].bahasa[i], g = BAHASA[i]; return { n: x.n || g.n, d: x.d || g.d, maaf: x.maaf || g.maaf, h: g.h, kuih: g.kuih, sebab: g.sebab, x: x }; }
+function bhs(ed, i) { var x = EDISI[ed].bahasa[i], g = BAHASA[i]; var rs = x.r || g.r; return { n: g.kuih, r: rs, nr: g.kuih + " (" + rs + ")", d: x.d || g.d, maaf: x.maaf || g.maaf, sebab: g.sebab, x: x }; }
 function tajukKad(ed) { return EDISI[ed].kad || "Cara Sayang Saya"; }
-function anda(ed) { return ed === "remaja" ? "kau" : "anda"; }
+function anda(ed) { return ed === "remaja" ? "kamu" : "anda"; }
 function besar(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function warna(ed) { var e = EDISI[ed || "pasangan"], r = document.documentElement.style; ["c", "c2", "a", "s"].forEach(function (k) { r.setProperty("--" + k, e[k]); }); document.querySelector("meta[name=theme-color]").content = e.c; }
 function gayaEd(e) { return "--c:" + e.c + ";--c2:" + e.c2; }
 function lukis(h) { app.innerHTML = h; window.scrollTo(0, 0); }
-function kepala(kanan) { return '<header class="top nop"><div><a href="#utama" class="logo">S.A.Y.A.N.G.</a><span>' + (kanan || "AMPAC Human Development") + '</span></div></header>'; }
-var KAKI = '<footer class="nop"><div><span>Dibangunkan oleh AMPAC Human Development bersama Abg Badr</span><a href="https://www.ampacorporatetraining.com">www.ampacorporatetraining.com</a></div></footer>';
+function kepala(kanan) { return '<header class="top"><div><a href="#utama"><img src="logo-sayang.png" alt="S.A.Y.A.N.G., halaman utama" class="lgs"></a><span>' + (kanan || "") + '</span><img src="logo-ampac.png" alt="AMPAC" class="lga"></div></header>'; }
+function penafian() { return '<div class="not"><b>Penafian</b><ul>' + PENAFIAN.map(function (x) { return '<li>' + x + '</li>'; }).join("") + '</ul></div>'; }
+var KAKI = '<footer class="nop"><div><p>Penafian: alat refleksi sahaja, bukan diagnosis atau nasihat profesional. <a href="#penafian">Baca penafian penuh</a></p><span>Dibangunkan oleh AMPAC Human Development bersama Abg Badr</span><a href="https://www.ampacorporatetraining.com">www.ampacorporatetraining.com</a></div></footer>';
+function halPenafian() { warna("pasangan"); lukis(kepala() + '<div class="band"><div class="in nar"><h1 style="color:var(--c)">Penafian</h1>' + penafian() + '<div class="bar"><a class="btn" href="#utama">Halaman utama</a></div></div></div>' + KAKI); }
 
 /* ---------- soalan dan skor ---------- */
 var SUSUN = [[0, 3, 1, 5, 2, 4], [4, 2, 0, 1, 5, 3], [5, 1, 3, 4, 0, 2]];
@@ -85,17 +87,14 @@ function utama() {
   var h = hasil();
   lukis(kepala() +
     '<div class="band pen"><div class="hero"><div><h1>Sayang dah ada. Tapi sampai tak?</h1>' +
-    '<p class="lead">Ada orang tunjuk sayang dengan kata-kata. Ada yang diam-diam tolong isi minyak kereta. Kenali enam bahasa sayang, dan pastikan sayang anda betul-betul sampai.</p>' +
+    '<p class="lead">Ada orang tunjuk sayang dengan kata-kata. Ada yang diam-diam tolong isi minyak kereta. Kenali kuih yang paling mengisi hati anda, dan pastikan sayang anda betul-betul sampai.</p>' +
     '<div class="bar"><a class="btn put" href="#edisi">Pilih edisi anda</a></div><p class="kec sof">36 soalan, lebih kurang 8 minit. Percuma dan tanpa pendaftaran.</p></div>' +
-    '<div class="dulang"><div>' + BAHASA.map(function (b, i) { return '<figure>' + kuih(i, 150) + '<figcaption>' + b.n + '</figcaption></figure>'; }).join("") + '</div></div></div></div>' +
+    '<div class="dulang"><div>' + BAHASA.map(function (b, i) { return '<figure>' + kuih(i, 150) + '<figcaption>' + b.kuih + '</figcaption></figure>'; }).join("") + '</div></div></div></div>' +
     (h ? '<div class="band lem"><div class="in"><h2>Peranti ini ada satu keputusan</h2><p>Keputusan <b>' + esc(h.nm) + '</b>, edisi ' + EDISI[h.ed].n + '. Kalau itu anda, sambung semula laporan dan pelan 30 hari.</p><div class="bar"><button class="btn" id="smb">Buka laporan saya</button><button class="lnk" id="pdm">Bukan saya, padam keputusan</button></div></div></div>' : "") +
     '<div class="band" id="edisi"><div class="in"><h2>Sayang siapa yang anda nak pastikan sampai?</h2><div class="edi">' +
     NAMA_ED.map(function (k, n) { var e = EDISI[k], g = [[5, 0], [4, 3], [0, 1], [3, 2]][n]; return '<a href="#' + k + '" style="' + gayaEd(e) + '"><div class="t"><h3>' + e.n + '</h3><p>' + e.ajak + '</p><p class="kec">' + e.untuk + '</p><span class="mula">Mula edisi ini</span></div><div class="g">' + kuih(g[0], 128) + kuih(g[1], 84) + '</div></a>'; }).join("") +
     '</div></div></div>' +
-    '<div class="band lem"><div class="in"><h2>Enam bahasa dalam satu dulang</h2><ul class="enam">' +
-    BAHASA.map(function (b, i) { return '<li>' + kuih(i, 76) + '<div><h3>' + b.n + '</h3><p>' + b.d + '</p></div></li>'; }).join("") +
-    '</ul><p class="sof">Tiada satu bahasa yang terbaik, dan anda tidak dilabel dengan satu jenis sahaja. Hati macam dulang kuih. Kita perlukan sedikit daripada semuanya, cuma ada yang kita cari dahulu.</p></div></div>' +
-    '<div class="band"><div class="in"><h2>Apa yang anda dapat</h2><div class="dua"><div><h3>Laporan diri</h3><p>Profil enam bahasa, apa yang mengisi dan melukakan hati, serta cara memujuk anda.</p></div><div><h3>Jurang Sayang</h3><p>Bezanya antara apa yang diperlukan dengan apa yang diberi.</p></div><div><h3>Laporan Berdua</h3><p>Padankan kod dengan pasangan, anak remaja atau rakan sekerja. Lihat sayang mana yang belum sampai.</p></div><div><h3>Pelan 30 hari</h3><p>Tindakan kecil setiap minggu, lengkap dengan ayat yang boleh terus disebut.</p></div></div></div></div>' + KAKI);
+    '<div class="band"><div class="in"><h2>Apa yang anda dapat</h2><div class="dua"><div><h3>Laporan diri</h3><p>Profil enam kuih, apa yang mengisi dan melukakan hati, serta cara memujuk anda.</p></div><div><h3>Jurang Sayang</h3><p>Bezanya antara apa yang diperlukan dengan apa yang diberi.</p></div><div><h3>Laporan Berdua</h3><p>Padankan kod dengan pasangan, anak remaja atau rakan sekerja. Lihat sayang mana yang belum sampai.</p></div><div><h3>Pelan 30 hari</h3><p>Tindakan kecil setiap minggu, lengkap dengan ayat yang boleh terus disebut.</p></div></div></div></div><div class="band lem"><div class="in">' + penafian() + '</div></div>' + KAKI);
   if (h) {
     $("smb").onclick = function () { tabSaya(1); location.hash = "laporan"; };
     $("pdm").onclick = function () { padam(); utama(); toast("Keputusan dipadam"); };
@@ -114,9 +113,9 @@ function mula(ed) {
     (tunggu ? '<p class="not"><b>' + esc(tunggu.nm || "Seseorang") + ' sedang menunggu jawapan ' + anda(ed) + '.</b> Selepas siap, Laporan Berdua terbuka terus.</p>' : "") +
     '<h2>Sebelum mula</h2><label for="nm">Nama panggilan ' + anda(ed) + '<input id="nm" maxlength="24" autocomplete="off" required placeholder="Contoh: Aisyah"></label>' +
     '<label for="lw">' + e.labelLawan + '<input id="lw" maxlength="24" autocomplete="off" placeholder="' + e.phLawan + '"></label>' +
-    '<label class="sem" for="ok"><input type="checkbox" id="ok"><span>' + (r ? "Umur aku 13 hingga 19 tahun. Kalau bawah 18, mak ayah atau penjaga tahu aku menjawab ujian ini. " : "") + 'Saya faham ini alat refleksi, bukan diagnosis atau penilaian. Keputusan disimpan dalam peranti ini dan hanya dikongsi jika saya sendiri menghantarnya.</span></label>' +
+    '<label class="sem" for="ok"><input type="checkbox" id="ok"><span>' + (r ? "Umur saya 13 hingga 19 tahun. Jika bawah 18, mak ayah atau penjaga tahu saya menjawab ujian ini. " : "") + 'Saya faham ini alat refleksi, bukan diagnosis atau nasihat profesional, dan saya sudah membaca penafian di bawah. Keputusan disimpan dalam peranti ini dan hanya dikongsi jika saya sendiri menghantarnya.</span></label>' +
     (hantar ? '<label class="sem" for="kg"><input type="checkbox" id="kg"><span>Masukkan skor saya ke dalam graf program, <b>tanpa nama</b>. Fasilitator hanya nampak purata kumpulan. (Pilihan)</span></label>' : "") +
-    '<button class="btn" disabled id="go">Mula jawab</button><p class="sof kec">Jawab ikut apa yang betul-betul berlaku, bukan apa yang sepatutnya. Tiada jawapan betul atau salah.</p></form></div>' + KAKI);
+    '<button class="btn" disabled id="go">Mula jawab</button><p class="sof kec">Jawab ikut apa yang betul-betul berlaku, bukan apa yang sepatutnya. Tiada jawapan betul atau salah.</p>' + penafian() + '</form></div>' + KAKI);
   function cek() { $("go").disabled = !($("nm").value.trim() && $("ok").checked); }
   $("nm").oninput = cek; $("ok").onchange = cek;
   $("fm").onsubmit = function (ev) {
@@ -178,7 +177,7 @@ function hantarSkor(r) {
 function paparHantar(r) {
   var e = $("hst"); if (!e) return;
   e.hidden = !r.hantar;
-  e.innerHTML = r.hantar === "ok" ? "Skor anda sudah masuk ke graf program, tanpa nama." : r.hantar === "gagal" ? 'Skor belum masuk ke graf program. <button class="lnk" id="cbl">Cuba lagi</button>' : "Menghantar skor ke graf program...";
+  e.innerHTML = r.hantar === "ok" ? "Skor sudah masuk ke graf program, tanpa nama." : r.hantar === "gagal" ? 'Skor belum masuk ke graf program. <button class="lnk" id="cbl">Cuba lagi</button>' : "Menghantar skor ke graf program...";
   if ($("cbl")) $("cbl").onclick = function () { r.hantar = "tunggu"; paparHantar(r); hantarSkor(r); };
 }
 
@@ -187,35 +186,35 @@ function carta(ed, s, dua) {
   var e = EDISI[ed];
   return (dua ? '<div class="keyb"><span>' + e.labT + '</span><span>' + e.labB + '</span></div>' : "") + '<div class="brs dua">' + turut(s, "t").map(function (i) {
     var b = bhs(ed, i);
-    return '<div class="br">' + kuih(i, 64) + '<div><b class="n">' + b.n + '</b><div class="x"><span><i style="width:' + pc(s, "t", i) + '%"></i></span>' + pc(s, "t", i) + '</div>' + (dua ? '<div class="x b"><span><i style="width:' + pc(s, "b", i) + '%"></i></span>' + pc(s, "b", i) + '</div>' : "") + '</div></div>';
+    return '<div class="br">' + kuih(i, 64) + '<div><b class="n">' + b.n + '</b><br><span class="kec sof">' + b.d + '</span><div class="x"><span><i style="width:' + pc(s, "t", i) + '%"></i></span>' + pc(s, "t", i) + '</div>' + (dua ? '<div class="x b"><span><i style="width:' + pc(s, "b", i) + '%"></i></span>' + pc(s, "b", i) + '</div>' : "") + '</div></div>';
   }).join("") + '</div>';
 }
 function ayatJurang(r) {
-  var ed = r.ed, s = r.s, T = turut(s, "t"), B = turut(s, "b"), n = function (i) { return bhs(ed, i).n; }, lw = esc(r.lw || EDISI[ed].lawan), A = anda(ed);
+  var ed = r.ed, s = r.s, T = turut(s, "t"), B = turut(s, "b"), n = function (i) { return bhs(ed, i).nr; }, lw = esc(r.lw || EDISI[ed].lawan), A = anda(ed);
   if (julat(s, "b") === 0 || julat(s, "t") === 0) return "Skor " + A + " sama rata, jadi belum ada jurang yang jelas. Berbual dengan " + lw + " dan tanya terus: bila kali terakhir dia rasa disayangi?";
   if (ed === "ibubapa") {
     var m = [0, 1, 2, 3, 4, 5].sort(function (a, b) { return (pc(s, "t", b) - pc(s, "b", b)) - (pc(s, "t", a) - pc(s, "b", a)); })[0], d = pc(s, "t", m) - pc(s, "b", m);
     return d >= 20 ? "Anda rasa " + lw + " memerlukan " + n(m) + ", tetapi itu yang paling jarang sampai kepadanya berbanding keperluannya. Mulakan di situ." : "Apa yang anda beri hampir sepadan dengan apa yang anda rasa " + lw + " perlukan. Sekarang semak, betulkah tekaan anda?";
   }
   var besarS = ed === "kerja" ? "penghargaan" : "sayang";
-  if (T[0] === B[0]) return besar(A) + " paling banyak memberi dalam bahasa " + n(B[0]) + ", dan itu juga yang " + A + " tunggu. Berhati-hati, sebab " + lw + " mungkin menunggu bahasa yang lain.";
-  return besar(A) + " paling banyak menunjukkan " + besarS + " dengan " + n(B[0]) + ", tetapi hati " + A + " paling menunggu " + n(T[0]) + ". Orang di sekeliling mungkin menyangka " + n(B[0]) + " itulah yang " + A + " mahu.";
+  if (T[0] === B[0]) return besar(A) + " paling banyak memberi " + n(B[0]) + ", dan itu juga yang " + A + " tunggu. Berhati-hati, sebab " + lw + " mungkin menunggu kuih yang lain.";
+  return besar(A) + " paling banyak menunjukkan " + besarS + " dengan " + n(B[0]) + ", tetapi hati " + A + " paling menunggu " + n(T[0]) + ". Orang di sekeliling mungkin menyangka " + bhs(ed, B[0]).n + " itulah yang " + A + " mahu.";
 }
 function bantuan(ed) {
-  if (ed === "kerja") return '<div class="not"><b>Penghargaan tidak menggantikan keselamatan</b><p>Jika ada buli, gangguan atau ugutan di tempat kerja, ini bukan soal bahasa penghargaan. Rujuk HR atau saluran aduan syarikat. Untuk sokongan emosi, hubungi Talian HEAL 15555 atau Befrienders 03-7627 2929.</p></div>';
-  return '<div class="not"><b>Bila sayang tidak selamat</b><p>Ujian ini tidak boleh menilai keselamatan sesuatu hubungan. Jika ' + anda(ed) + ' dipukul, diugut, dikawal atau takut berada di rumah, itu bukan soal bahasa sayang dan bukan salah ' + anda(ed) + '. Jangan guna laporan ini untuk bertahan.</p><p>Talian Kasih <b>15999</b> atau WhatsApp <b style="white-space:nowrap">019-261 5999</b>. Sokongan emosi: Befrienders <b style="white-space:nowrap">03-7627 2929</b> atau Talian HEAL <b>15555</b>. Kecemasan: <b>999</b>.</p></div>';
+  if (ed === "kerja") return '<div class="not"><b>Penghargaan tidak menggantikan keselamatan</b><p>Jika ada buli, gangguan atau ugutan di tempat kerja, ini bukan soal cara memberi penghargaan. Rujuk HR atau saluran aduan syarikat. Untuk sokongan emosi, hubungi Talian HEAL 15555 atau Befrienders 03-7627 2929.</p></div>';
+  return '<div class="not"><b>Bila sayang tidak selamat</b><p>Ujian ini tidak boleh menilai keselamatan sesuatu hubungan. Jika ' + anda(ed) + ' dipukul, diugut, dikawal atau takut berada di rumah, itu bukan soal cara menunjukkan sayang dan bukan salah ' + anda(ed) + '. Jangan guna laporan ini untuk bertahan.</p><p>Talian Kasih <b>15999</b> atau WhatsApp <b style="white-space:nowrap">019-261 5999</b>. Sokongan emosi: Befrienders <b style="white-space:nowrap">03-7627 2929</b> atau Talian HEAL <b>15555</b>. Kecemasan: <b>999</b>.</p></div>';
 }
 function sasaran(r) { // dua bahasa untuk pelan minggu kedua, dan sebabnya
   var p = padanan(r);
   if (p && r.ed !== "remaja") return [turut(p.s, "t").slice(0, 2), "Dipilih daripada jawapan sebenar " + esc(p.nm || EDISI[r.ed].lawan) + "."];
   if (r.ed === "ibubapa") return [turut(r.s, "t").slice(0, 2), "Dipilih daripada tekaan anda tentang " + esc(r.lw || "anak anda") + ". Selepas padanan dengan edisi Remaja, senarai ini ikut jawapan sebenarnya."];
-  return [turut(r.s, "b").reverse().slice(0, 2), "Dipilih daripada bahasa yang paling jarang " + anda(r.ed) + " guna." + (r.ed === "remaja" ? "" : " Selepas padanan kod, senarai ini ikut keperluan sebenar " + EDISI[r.ed].lawan + ".")];
+  return [turut(r.s, "b").reverse().slice(0, 2), "Dipilih daripada kuih yang paling jarang " + anda(r.ed) + " beri." + (r.ed === "remaja" ? "" : " Selepas padanan kod, senarai ini ikut keperluan sebenar " + EDISI[r.ed].lawan + ".")];
 }
 function pelan(r) {
   var e = EDISI[r.ed], z = sasaran(r), a = bhs(r.ed, z[0][0]), b = bhs(r.ed, z[0][1]);
   var m2 = a.x.buat.concat(b.x.buat.slice(0, 3)), tik = ambil("sayang_pelan") || {}, kid = z[0].join("");
   function mg(t, d, list, id) { return '<div class="min"><h3>' + t + '</h3><p class="sof">' + d + '</p>' + list.map(function (x, n) { var k = id + n; return '<label class="sem" for="' + k + '"><input type="checkbox" id="' + k + '"' + (tik[k] ? " checked" : "") + '><span>' + x + '</span></label>'; }).join("") + '</div>'; }
-  return '<div class="dua" id="pln">' + mg("Minggu 1: Perasan", "Kenal pasti bila sayang tidak sampai.", e.m1, "p1_") + mg("Minggu 2: Cuba", "Satu tindakan kecil sehari dalam bahasa " + a.n + " dan " + b.n + ". " + z[1], m2, "p2_" + kid + "_") + mg("Minggu 3: Baiki", "Selesaikan satu perkara kecil dengan elok.", e.m3, "p3_") + mg("Minggu 4: Kekalkan", "Jadikan ia kebiasaan.", e.m4, "p4_") + '</div>';
+  return '<div class="dua" id="pln">' + mg("Minggu 1: Perasan", "Kenal pasti bila sayang tidak sampai.", e.m1, "p1_") + mg("Minggu 2: Cuba", "Satu tindakan kecil sehari untuk memberi " + a.nr + " dan " + b.nr + ". " + z[1], m2, "p2_" + kid + "_") + mg("Minggu 3: Baiki", "Selesaikan satu perkara kecil dengan elok.", e.m3, "p3_") + mg("Minggu 4: Kekalkan", "Jadikan ia kebiasaan.", e.m4, "p4_") + '</div>';
 }
 function ikatPelan() { var p = $("pln"); if (p) p.onchange = function (ev) { var t = ambil("sayang_pelan") || {}; if (ev.target.checked) t[ev.target.id] = 1; else delete t[ev.target.id]; simpan("sayang_pelan", t); }; }
 
@@ -225,7 +224,7 @@ function mesejPadan(r) {
 }
 function teksKad(r) {
   var a = bhs(r.ed, turut(r.s, "t")[0]), b = bhs(r.ed, turut(r.s, "t")[1]), p = bhs(r.ed, turut(r.s, "l")[0]);
-  return tajukKadR(r) + "\n\nBahasa utama: " + a.n + " dan " + b.n + "\nYang mengisi hati: " + a.x.isi + "\nYang melukakan: " + a.x.luka + "\nCara memujuk: " + p.x.pujuk + "\n\nCuba juga: " + TETAPAN.URL;
+  return tajukKadR(r) + "\n\n" + a.nr + " dan " + b.nr + "\nYang mengisi hati: " + a.x.isi + "\nYang melukakan: " + a.x.luka + "\nCara memujuk: " + p.x.pujuk + "\n\nCuba juga: " + TETAPAN.URL;
 }
 function tajukKadR(r) { return r.ed === "ibubapa" ? "Tekaan Saya Tentang " + (r.lw || "Anak Saya") : tajukKad(r.ed) + ": " + r.nm; }
 
@@ -238,19 +237,19 @@ function laporan() {
   var ed = r.ed, e = EDISI[ed], s = r.s, T = turut(s, "t"), B = turut(s, "b"), L = turut(s, "l"), a = bhs(ed, T[0]), b = bhs(ed, T[1]), p = bhs(ed, L[0]), A = anda(ed), ib = ed === "ibubapa";
   var siapa = ib ? esc(r.lw || "anak anda") : A, imbang = julat(s, "t") <= 2;
   lukis(kepala("Edisi " + e.n) +
-    '<div class="band pen"><div class="hhero"><div class="in"><p>' + (ib ? "Laporan " + esc(r.nm) + " tentang " + siapa : "Laporan " + esc(r.nm)) + '</p><h1>' + (imbang ? "Hampir seimbang, didahului " + a.n + " dan " + b.n : a.n + " dan " + b.n) + '</h1><p class="lead">' + e.profil + '. ' + a.kuih + ': ' + a.sebab.charAt(0).toLowerCase() + a.sebab.slice(1) + '</p>' + (imbang ? '<p>Skor enam bahasa sangat rapat, jadi jangan terlalu fokus pada urutan.</p>' : "") + '</div><div class="g">' + kuih(T[0]) + '<div>' + kuih(T[1]) + '</div></div></div></div>' +
+    '<div class="band pen"><div class="hhero"><div class="in"><p>' + (ib ? "Laporan " + esc(r.nm) + " tentang " + siapa : "Laporan " + esc(r.nm)) + '</p><h1>' + (imbang ? "Hampir seimbang, didahului " + a.n + " dan " + b.n : a.n + " dan " + b.n) + '</h1><p class="lead">' + e.profil + ', iaitu ' + a.r + ' dan ' + b.r + '.</p><p>' + a.n + ': ' + a.sebab.charAt(0).toLowerCase() + a.sebab.slice(1) + '</p>' + (imbang ? '<p>Skor enam kuih sangat rapat, jadi jangan terlalu fokus pada urutan.</p>' : "") + '</div><div class="g">' + kuih(T[0]) + '<div>' + kuih(T[1]) + '</div></div></div></div>' +
     '<nav class="nav" aria-label="Bahagian laporan"><a href="#profil">Profil</a><a href="#jurang">Jurang</a><a href="#hati">Isi hati</a><a href="#pujuk">Memujuk</a><a href="#kad">Kad</a><a href="#padan">Laporan Berdua</a><a href="#pelan">Pelan 30 hari</a></nav>' +
     (r.rata ? '<div class="band"><div class="in"><p class="not"><b>Semua jawapan ' + A + ' sama.</b> Laporan ini jadi kurang tepat. Kalau tadi terlalu laju, cuba jawab semula dengan tenang.</p></div></div>' : "") +
-    '<section class="band" id="profil"><div class="in"><h2>Profil enam bahasa</h2><p class="not nop" id="hst" hidden></p>' + carta(ed, s, true) + '<p class="sof kec">Skor 0 hingga 100 ialah kekuatan jawapan ' + A + ', bukan peratus ketepatan dan bukan perbandingan dengan orang lain.</p></div></section>' +
+    '<section class="band" id="profil"><div class="in"><h2>Profil enam kuih</h2><p class="not nop" id="hst" hidden></p>' + carta(ed, s, true) + '<p class="sof kec">Skor 0 hingga 100 ialah kekuatan jawapan ' + A + ', bukan peratus ketepatan dan bukan perbandingan dengan orang lain.</p></div></section>' +
     '<section class="band pen" id="jurang"><div class="in"><h2>Jurang Sayang</h2><p class="besar">' + ayatJurang(r) + '</p></div></section>' +
-    '<section class="band" id="hati"><div class="in"><h2>' + (ib ? "Apa yang mungkin mengisi dan melukakan hati " + siapa : "Apa yang mengisi dan melukakan hati " + A) + '</h2><div class="dua">' + [a, b].map(function (x) { return '<div class="min"><h3>' + x.n + '</h3><p><b>Mengisi:</b> ' + x.x.isi + '</p><p><b>Melukakan:</b> ' + x.x.luka + '</p></div>'; }).join("") + '</div></div></section>' +
+    '<section class="band" id="hati"><div class="in"><h2>' + (ib ? "Apa yang mungkin mengisi dan melukakan hati " + siapa : "Apa yang mengisi dan melukakan hati " + A) + '</h2><div class="dua">' + [a, b].map(function (x) { return '<div class="min"><h3>' + x.n + '</h3><p class="sof">' + besar(x.r) + '</p><p><b>Mengisi:</b> ' + x.x.isi + '</p><p><b>Melukakan:</b> ' + x.x.luka + '</p></div>'; }).join("") + '</div></div></section>' +
     '<section class="band lem"><div class="in"><h2>' + e.tajukMinta + '</h2><div class="dua">' + [a, b].map(function (x) { return '<div class="ayat"><q>' + x.x.minta + '</q><button class="lnk nop" style="justify-self:start" data-s="' + esc(x.x.minta) + '">Salin ayat</button></div>'; }).join("") + '</div></div></section>' +
     '<section class="band" id="pujuk"><div class="in"><h2>' + (ib ? "Cara memujuk " + siapa : "Cara memujuk " + A) + '</h2><p class="besar">' + p.x.pujuk + '</p><div class="dua"><div class="min"><h3>Kalau belum berkesan</h3><p>' + bhs(ed, L[1]).x.pujuk + '</p></div><div class="min"><h3>Cara ' + A + ' meminta maaf</h3><p>' + bhs(ed, B[0]).maaf.replace(/^Anda/, besar(A)).replace(/\bAnda\b/g, besar(A)).replace(/\banda\b/g, A) + '</p></div></div></div></section>' +
-    '<section class="band lem" id="kad"><div class="in dua"><div class="in"><h2>Kad untuk dikongsi</h2><p>Hantar kepada ' + (ib ? "pasangan atau simpan sebagai peringatan" : e.lawan) + '. Kadang-kadang, orang yang sayang kita cuma perlukan manual yang jelas.</p><div class="bar nop"><button class="btn" id="kimg">' + (dalamClaude ? "Salin teks kad" : "Kongsi gambar kad") + '</button>' + (dalamClaude ? "" : '<button class="lnk" id="ktx">Salin teks kad</button>') + '</div><p class="sof kec nop">Boleh juga tekan lama pada gambar untuk menyimpannya.</p></div><img class="kadimg" id="kg" alt="Kad ringkasan bahasa sayang"></div></section>' +
+    '<section class="band lem" id="kad"><div class="in dua"><div class="in"><h2>Kad untuk dikongsi</h2><p>Hantar kepada ' + (ib ? "pasangan atau simpan sebagai peringatan" : e.lawan) + '. Kadang-kadang, orang yang sayang kita cuma perlukan manual yang jelas.</p><div class="bar nop"><button class="btn" id="kimg">' + (dalamClaude ? "Salin teks kad" : "Kongsi gambar kad") + '</button>' + (dalamClaude ? "" : '<button class="lnk" id="ktx">Salin teks kad</button>') + '</div><p class="sof kec nop">Boleh juga tekan lama pada gambar untuk menyimpannya.</p></div><img class="kadimg" id="kg" alt="Kad ringkasan untuk dikongsi"></div></section>' +
     '<section class="band" id="padan"><div class="in">' + kotakPadan(r) + '</div></section>' +
     '<section class="band lem" id="pelan"><div class="in"><h2>Pelan 30 hari</h2><p>Satu perkara kecil sehari sudah cukup. Tandakan bila siap, dan tanda itu kekal dalam peranti ini.</p>' + pelan(r) + '</div></section>' +
     '<section class="band pen"><div class="in"><p class="besar">' + e.hikmah[0] + '</p><p>' + e.hikmah[1] + '</p></div></section>' +
-    '<section class="band"><div class="in">' + bantuan(ed) + '<p class="sof kec">S.A.Y.A.N.G. ialah alat refleksi yang dibangunkan sendiri oleh AMPAC, berpandukan idea umum tentang cara manusia menyatakan kasih, rasa selamat dalam hubungan dan cara berdamai. Ia belum disahkan secara psikometrik dan bukan alat diagnosis.</p><div class="bar nop">' + (dalamClaude ? "" : '<button class="btn gar" id="cet">Simpan sebagai PDF</button>') + '<a class="lnk" style="display:inline-flex;align-items:center" href="#utama">Halaman utama</a><button class="lnk" id="ulg">Padam dan jawab semula</button></div></div></section>' + KAKI);
+    '<section class="band"><div class="in">' + bantuan(ed) + penafian() + '<div class="bar nop">' + (dalamClaude ? "" : '<button class="btn gar" id="cet">Simpan sebagai PDF</button>') + '<a class="lnk" style="display:inline-flex;align-items:center" href="#utama">Halaman utama</a><button class="lnk" id="ulg">Padam dan jawab semula</button></div></div></section>' + KAKI);
   paparHantar(r); ikatPelan(); ikatPadan(r);
   app.querySelectorAll("[data-s]").forEach(function (x) { x.onclick = function () { salin(x.dataset.s); }; });
   var teks = function () { salin(teksKad(r)); };
@@ -272,14 +271,15 @@ function lukisKad(r) {
     x.fillText(bar.trim(), px, y); return y + lh;
   }
   var H = '"Baloo 2","Trebuchet MS",sans-serif', P = '"Plus Jakarta Sans",sans-serif';
+  function siapKad() { try { $("kg").src = c.toDataURL("image/png"); } catch (err) {} }
   function lukisSemua() {
     x.fillStyle = "#fff"; x.fillRect(0, 0, 1080, 1350); x.fillStyle = e.c; x.fillRect(0, 0, 1080, 610); x.fillStyle = "#C9CCD3"; x.fillRect(0, 610, 1080, 12);
     x.fillStyle = "#fff"; tulis(tajukKadR(r), 70, 110, "700 44px " + H, 940, 52);
-    var y = tulis(a.n, 70, 270, "800 100px " + H, 600, 96); tulis("dan " + b.n, 70, y - 10, "700 58px " + H, 600, 62);
+    var y = tulis(a.n, 70, 270, "800 100px " + H, 600, 96); y = tulis("dan " + b.n, 70, y - 10, "700 54px " + H, 560, 58); tulis(besar(a.r) + ", " + b.r, 70, y, "500 28px " + P, 560, 38);
     y = 700;
     [["Yang mengisi hati", a.x.isi], ["Yang melukakan", a.x.luka], ["Cara memujuk", p.x.pujuk]].forEach(function (z) { x.fillStyle = e.c; y = tulis(z[0], 70, y, "800 42px " + H, 940, 50); x.fillStyle = "#2B1B1F"; y = tulis(z[1], 70, y, "500 33px " + P, 940, 46) + 28; });
-    x.fillStyle = e.c; x.font = "800 38px " + H; x.fillText("S.A.Y.A.N.G.", 70, 1300); x.fillStyle = "#66585C"; x.font = "500 26px " + P; x.textAlign = "right"; x.fillText("AMPAC Human Development", 1010, 1300); x.textAlign = "left";
-    var im = new Image(); im.onload = function () { x.drawImage(im, 660, 250, 370, 301); try { $("kg").src = c.toDataURL("image/png"); } catch (err) {} }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(kuih(T[0], 740));
+    [["logo-sayang.png", 70, 1180, 130, 0], ["logo-ampac.png", 1010, 1215, 62, 1]].forEach(function (g) { var im = new Image(); im.onload = function () { var w = g[3] * im.width / im.height; x.drawImage(im, g[4] ? g[1] - w : g[1], g[2], w, g[3]); siapKad(); }; im.src = g[0]; });
+    var im = new Image(); im.onload = function () { x.drawImage(im, 660, 270, 370, 301); siapKad(); }; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(kuih(T[0], 740));
   }
   var f = document.fonts && document.fonts.load ? Promise.all(["800 40px 'Baloo 2'", "700 40px 'Baloo 2'", "500 30px 'Plus Jakarta Sans'"].map(function (q) { return document.fonts.load(q); })) : Promise.resolve();
   f.then(lukisSemua, lukisSemua);
@@ -316,7 +316,7 @@ function ikatPadan(r) {
 function status(v) { return v >= 65 ? ["", "Sampai"] : v >= 40 ? ["h", "Hampir"] : ["t", "Belum sampai"]; }
 function arah(penerima, pemberi, edT, edB, nT, nB) { // tiga keperluan utama penerima lawan apa yang pemberi beri
   var T = turut(penerima.s, "t").slice(0, 3), g = T.slice().sort(function (a, b) { return pc(pemberi.s, "b", a) - pc(pemberi.s, "b", b); })[0], f = bhs(edB, g);
-  return '<div class="in"><h3>Apa yang ' + nT + ' tunggu daripada ' + nB + '</h3><div class="brs">' + T.map(function (i) { var v = pc(pemberi.s, "b", i), st = status(v); return '<div class="br">' + kuih(i, 64) + '<div class="bar" style="justify-content:space-between"><div><b class="n">' + bhs(edT, i).n + '</b><br><span class="kec sof">Perlu ' + pc(penerima.s, "t", i) + ', diberi ' + v + '</span></div><span class="st ' + st[0] + '">' + st[1] + '</span></div></div>'; }).join("") +
+  return '<div class="in"><h3>Apa yang ' + nT + ' tunggu daripada ' + nB + '</h3><div class="brs">' + T.map(function (i) { var v = pc(pemberi.s, "b", i), st = status(v); return '<div class="br">' + kuih(i, 64) + '<div class="bar" style="justify-content:space-between"><div><b class="n">' + bhs(edT, i).n + '</b><br><span class="kec">' + besar(bhs(edT, i).r) + '</span><br><span class="kec sof">Perlu ' + pc(penerima.s, "t", i) + ', diberi ' + v + '</span></div><span class="st ' + st[0] + '">' + st[1] + '</span></div></div>'; }).join("") +
     '</div><div class="ayat"><p><b>' + nB + ', cuba minggu ini:</b> ' + f.x.buat[0] + '</p><q>' + f.x.ayat + '</q></div></div>';
 }
 function berdua() {
@@ -327,19 +327,19 @@ function berdua() {
   if (a.toLowerCase() === b.toLowerCase()) b += " (2)";
   if (r.ed === "ibubapa" || r.ed === "remaja") {
     var ib = r.ed === "ibubapa" ? r : p, an = r.ed === "ibubapa" ? p : r, ni = r.ed === "ibubapa" ? a : b, na = r.ed === "ibubapa" ? b : a;
-    var tk = turut(ib.s, "t"), sb = turut(an.s, "t"), kena = tk.slice(0, 2).filter(function (i) { return sb.slice(0, 2).indexOf(i) >= 0; }).length, n = function (i) { return bhs("remaja", i).n; }, pj = turut(an.s, "l")[0];
+    var tk = turut(ib.s, "t"), sb = turut(an.s, "t"), kena = tk.slice(0, 2).filter(function (i) { return sb.slice(0, 2).indexOf(i) >= 0; }).length, n = function (i) { return bhs("remaja", i).nr; }, pj = turut(an.s, "l")[0];
     h = '<div class="band pen"><div class="in"><p>Tekaan ' + ni + ' lawan jawapan ' + na + '</p><h1>' + ["Tekaan tersasar, dan itu berita baik", "Satu tekaan kena, satu lagi kejutan", "Dua-dua tekaan kena"][kena] + '</h1><p class="lead">' + ni + " meneka " + n(tk[0]) + " dan " + n(tk[1]) + ". " + na + " sebenarnya memilih " + n(sb[0]) + " dan " + n(sb[1]) + ". " + (kena < 2 ? "Sekarang sayang itu boleh dihantar ke alamat yang betul." : "Teruskan, dan pastikan ia benar-benar sampai setiap hari.") + '</p></div></div>' +
-      '<div class="band"><div class="in"><h2>Tekaan dan jawapan sebenar</h2><div class="keyb"><span>Jawapan ' + na + '</span><span>Tekaan ' + ni + '</span></div><div class="brs dua">' + sb.map(function (i) { return '<div class="br">' + kuih(i, 64) + '<div><b class="n">' + n(i) + '</b><div class="x"><span><i style="width:' + pc(an.s, "t", i) + '%"></i></span>' + pc(an.s, "t", i) + '</div><div class="x b"><span><i style="width:' + pc(ib.s, "t", i) + '%"></i></span>' + pc(ib.s, "t", i) + '</div></div></div>'; }).join("") + '</div></div></div>' +
-      '<div class="band lem"><div class="in dua">' + arah(an, ib, "remaja", "ibubapa", na, ni) + '<div class="in"><h3>Bila ' + na + ' terasa hati</h3><p class="besar">' + bhs("ibubapa", pj).x.pujuk + '</p><p>' + (turut(ib.s, "l")[0] === pj ? ni + " meneka bahagian ini dengan tepat." : ni + " meneka " + bhs("ibubapa", turut(ib.s, "l")[0]).n + ", tetapi " + na + " lebih memerlukan " + n(pj) + ".") + '</p></div></div></div>';
+      '<div class="band"><div class="in"><h2>Tekaan dan jawapan sebenar</h2><div class="keyb"><span>Jawapan ' + na + '</span><span>Tekaan ' + ni + '</span></div><div class="brs dua">' + sb.map(function (i) { return '<div class="br">' + kuih(i, 64) + '<div><b class="n">' + bhs("remaja", i).n + '</b><br><span class="kec sof">' + bhs("remaja", i).d + '</span><div class="x"><span><i style="width:' + pc(an.s, "t", i) + '%"></i></span>' + pc(an.s, "t", i) + '</div><div class="x b"><span><i style="width:' + pc(ib.s, "t", i) + '%"></i></span>' + pc(ib.s, "t", i) + '</div></div></div>'; }).join("") + '</div></div></div>' +
+      '<div class="band lem"><div class="in dua">' + arah(an, ib, "remaja", "ibubapa", na, ni) + '<div class="in"><h3>Bila ' + na + ' terasa hati</h3><p class="besar">' + bhs("ibubapa", pj).x.pujuk + '</p><p>' + (turut(ib.s, "l")[0] === pj ? ni + " meneka bahagian ini dengan tepat." : ni + " meneka " + bhs("ibubapa", turut(ib.s, "l")[0]).nr + ", tetapi " + na + " lebih memerlukan " + n(pj) + ".") + '</p></div></div></div>';
   } else {
-    var ta = turut(r.s, "t")[0], tb = turut(p.s, "t")[0], m = function (i) { return bhs(r.ed, i).n; };
-    h = '<div class="band pen"><div class="in"><p>Laporan Berdua, edisi ' + EDISI[r.ed].n + '</p><h1>' + a + " dan " + b + '</h1><p class="lead">' + (ta === tb ? "Dua-dua paling menunggu " + m(ta) + ". Bahasa yang sama memudahkan, tetapi jangan sampai dua-dua menunggu dan tiada siapa yang mula." : a + " paling menunggu " + m(ta) + ". " + b + " paling menunggu " + m(tb) + ". Berbeza bukan masalah. Yang memenatkan ialah memberi dengan bersungguh-sungguh, tetapi dalam bahasa yang tidak ditunggu.") + '</p></div></div>' +
+    var ta = turut(r.s, "t")[0], tb = turut(p.s, "t")[0], m = function (i) { return bhs(r.ed, i).nr; };
+    h = '<div class="band pen"><div class="in"><p>Laporan Berdua, edisi ' + EDISI[r.ed].n + '</p><h1>' + a + " dan " + b + '</h1><p class="lead">' + (ta === tb ? "Dua-dua paling menunggu " + m(ta) + ". Keperluan yang sama memudahkan, tetapi jangan sampai dua-dua menunggu dan tiada siapa yang mula." : a + " paling menunggu " + m(ta) + ". " + b + " paling menunggu " + m(tb) + ". Berbeza bukan masalah. Yang memenatkan ialah memberi dengan bersungguh-sungguh, tetapi bukan yang ditunggu.") + '</p></div></div>' +
       '<div class="band"><div class="in dua">' + arah(p, r, r.ed, r.ed, b, a) + arah(r, p, r.ed, r.ed, a, b) + '</div></div>' +
       '<div class="band lem"><div class="in"><h2>Bila keadaan tegang</h2><div class="dua"><div class="min"><h3>Untuk memujuk ' + b + '</h3><p>' + bhs(r.ed, turut(p.s, "l")[0]).x.pujuk + '</p></div><div class="min"><h3>Untuk memujuk ' + a + '</h3><p>' + bhs(r.ed, turut(r.s, "l")[0]).x.pujuk + '</p></div></div></div></div>';
   }
   lukis(kepala("Laporan Berdua") + h +
     '<div class="band"><div class="in"><h2>Tiga soalan untuk dibincangkan malam ini</h2><div class="dua"><p class="besar">Bahagian mana dalam laporan ini yang paling kena?</p><p class="besar">Ada tak sayang yang pernah diberi, tapi kita tak perasan?</p><p class="besar">Apa satu perkara kecil yang kita nak mula esok?</p></div>' +
-    '<p class="sof kec">Sampai: diberi 65 ke atas. Hampir: 40 hingga 64. Belum sampai: bawah 40. Ini garis panduan perbualan, bukan markah hubungan. Jangan guna laporan ini untuk menang bergaduh.</p>' + bantuan(r.ed) +
+    '<p class="sof kec">Sampai: diberi 65 ke atas. Hampir: 40 hingga 64. Belum sampai: bawah 40. Ini garis panduan perbualan, bukan markah hubungan. Jangan guna laporan ini untuk menang bergaduh.</p>' + bantuan(r.ed) + penafian() +
     '<div class="bar nop"><a class="btn" href="#pelan">Buka pelan 30 hari</a>' + (dalamClaude ? "" : '<button class="btn gar" id="cet">Simpan sebagai PDF</button>') + '<button class="lnk" id="put">Buang padanan ini</button></div></div></div>' + KAKI);
   if ($("cet")) $("cet").onclick = function () { window.print(); };
   $("put").onclick = function () { PADANSEMASA = null; simpan("sayang_padan", null); location.hash = "laporan"; };
@@ -365,10 +365,10 @@ function graf() {
   var ed = F.e, n = function (i) { return bhs(ed, i).n; }, id = [0, 1, 2, 3, 4, 5], T = id.slice().sort(function (a, b) { return F.t[b] - F.t[a]; }), J = id.slice().sort(function (a, b) { return (F.t[b] - F.b[b]) - (F.t[a] - F.b[a]); }), d = Math.round(F.t[J[0]] - F.b[J[0]]);
   var sy = []; J.slice(0, 2).concat(T).forEach(function (i) { if (sy.length < 3 && sy.indexOf(i) < 0) sy.push(i); });
   function syor(i) { return ed === "kerja" && i === 5 ? "Ketua turun padang bersama pasukan sekurang-kurangnya sekali sebulan, dan ajak ahli yang jarang terlibat." : SYOR[i]; }
-  g.innerHTML = '<div class="band pen"><div class="in"><p>' + (F.contoh ? "DATA CONTOH, bukan peserta sebenar. " : "") + "Graf dewan, edisi " + EDISI[ed].n + ($("fp").value ? ", " + esc(kodProg($("fp").value)) : "") + '</p><h1>Dewan ini paling menunggu ' + n(T[0]) + '</h1></div></div>' +
+  g.innerHTML = '<div class="band pen"><div class="in"><p>' + (F.contoh ? "DATA CONTOH, bukan peserta sebenar. " : "") + "Graf dewan, edisi " + EDISI[ed].n + ($("fp").value ? ", " + esc(kodProg($("fp").value)) : "") + '</p><h1>Dewan ini paling menunggu ' + n(T[0]) + '</h1><p class="lead">' + bhs(ed, T[0]).d + '</p></div></div>' +
     '<div class="band"><div class="in"><div class="kpi"><div><b>' + F.n + '</b>orang menjawab</div><div><b>' + n(T[0]) + '</b>keperluan tertinggi</div><div><b>' + (d >= 5 ? n(J[0]) : "Kecil") + '</b>' + (d >= 5 ? "jurang terbesar, beza " + d : "jurang, semua hampir sepadan") + '</div></div>' +
-    '<div class="keyb"><span>' + (ed === "ibubapa" ? "Tekaan keperluan anak" : "Yang diperlukan") + '</span><span>Yang diberi</span></div><div class="brs dua">' + T.map(function (i) { return '<div class="br">' + kuih(i, 64) + '<div><b class="n">' + n(i) + '</b> <span class="kec sof">bahasa utama bagi ' + F.top[i] + ' orang</span><div class="x"><span><i style="width:' + F.t[i] + '%"></i></span>' + Math.round(F.t[i]) + '</div><div class="x b"><span><i style="width:' + F.b[i] + '%"></i></span>' + Math.round(F.b[i]) + '</div></div></div>'; }).join("") + '</div></div></div>' +
-    '<div class="band lem"><div class="in"><h2>Tiga syor untuk penganjur</h2><div class="dua">' + sy.map(function (i) { return '<div class="ayat"><h3>' + n(i) + '</h3><p>' + syor(i) + '</p></div>'; }).join("") + '</div><p class="sof kec">Skor ialah purata jawapan sendiri, 0 hingga 100. Laporan ini peringkat kumpulan, tanpa nama, dan bukan untuk penilaian individu.</p>' + (dalamClaude ? "" : '<div class="bar nop"><button class="btn" id="cet">Simpan laporan penganjur (PDF)</button></div>') + '</div></div>';
+    '<div class="keyb"><span>' + (ed === "ibubapa" ? "Tekaan keperluan anak" : "Yang diperlukan") + '</span><span>Yang diberi</span></div><div class="brs dua">' + T.map(function (i) { return '<div class="br">' + kuih(i, 64) + '<div><b class="n">' + n(i) + '</b> <span class="kec sof">pilihan utama ' + F.top[i] + ' orang</span><br><span class="kec">' + bhs(ed, i).d + '</span><div class="x"><span><i style="width:' + F.t[i] + '%"></i></span>' + Math.round(F.t[i]) + '</div><div class="x b"><span><i style="width:' + F.b[i] + '%"></i></span>' + Math.round(F.b[i]) + '</div></div></div>'; }).join("") + '</div></div></div>' +
+    '<div class="band lem"><div class="in"><h2>Tiga syor untuk penganjur</h2><div class="dua">' + sy.map(function (i) { return '<div class="ayat"><h3>' + n(i) + '</h3><p>' + syor(i) + '</p></div>'; }).join("") + '</div><p class="sof kec">Skor ialah purata jawapan sendiri, 0 hingga 100. Laporan ini peringkat kumpulan, tanpa nama, dan bukan untuk penilaian individu.</p>' + penafian() + (dalamClaude ? "" : '<div class="bar nop"><button class="btn" id="cet">Simpan laporan penganjur (PDF)</button></div>') + '</div></div>';
   if ($("cet")) $("cet").onclick = function () { window.print(); };
 }
 var jam = null;
@@ -436,7 +436,7 @@ function laluan() {
   if (h === "edisi") { if (skrin !== "utama") utama(); skrin = "utama"; $("edisi").scrollIntoView(); return; }
   if (!h) { var e = (prm.get("e") || "").toLowerCase(); h = EDISI[e] ? e : "utama"; }
   skrin = h;
-  if (EDISI[h]) mula(h); else if (h === "soalan") kuiz(); else if (h === "laporan") laporan(); else if (h === "berdua") berdua(); else if (h === "fasilitator") fasilitator(); else { skrin = "utama"; utama(); }
+  if (EDISI[h]) mula(h); else if (h === "soalan") kuiz(); else if (h === "laporan") laporan(); else if (h === "berdua") berdua(); else if (h === "fasilitator") fasilitator(); else if (h === "penafian") halPenafian(); else { skrin = "utama"; utama(); }
 }
 window.addEventListener("hashchange", laluan);
 laluan();

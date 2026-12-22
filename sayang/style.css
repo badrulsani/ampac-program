@@ -16,10 +16,11 @@ a{color:inherit}
 .pen{background:var(--c);color:#fff}
 .pen h1,.pen h2,.pen h3{color:#fff}
 .lem{background:var(--s)}
-.top{background:var(--c);color:#fff;padding:14px max(5vw,18px)}
-.top div{max-width:1080px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;font-size:14px}
-.top a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
-.logo{font:800 22px var(--h);letter-spacing:.04em}
+.top{background:#fff;border-bottom:3px solid var(--sil);padding:8px max(5vw,18px)}
+.top div{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px;font-weight:700;font-size:14px;color:var(--c)}
+.top a{display:block;flex:none}.top span{margin-left:auto;text-align:right}
+.lgs{height:clamp(62px,9vw,88px);width:auto;display:block}.lga{height:clamp(24px,3.6vw,36px);width:auto;display:block;flex:none}
+.not ul{margin:0;padding-left:20px;display:grid;gap:6px;max-width:75ch}
 .lead{font-size:18px}
 .sof{color:var(--soft)}
 .pen .sof{color:#fff;opacity:.88}
@@ -51,10 +52,6 @@ a{color:inherit}
 .edi .g svg{position:absolute;bottom:14px;right:0}
 .edi .g svg+svg{right:66px;bottom:4px;width:84px;height:auto}
 .edi .mula{font:700 17px var(--h);border-bottom:3px solid var(--sil);justify-self:start}
-/* senarai enam */
-.enam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 26px;list-style:none;margin:0;padding:0}
-.enam li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center}
-.enam svg{width:76px;height:auto}
 /* borang */
 label{font-weight:700;display:grid;gap:6px}
 input:not([type=checkbox]),select,textarea{width:100%;min-height:50px;font-size:16px;font-weight:500;border:2px solid var(--sil);border-radius:16px;padding:10px 16px;background:#fff}
@@ -62,7 +59,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--c);outline:none}
 .sem{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;font-weight:500;font-size:15px;align-items:start;cursor:pointer}
 .sem input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--c)}
 /* kuiz */
-.kuiz{min-height:calc(100vh - 72px);min-height:calc(100dvh - 72px);display:grid;align-content:start;gap:20px;max-width:640px;margin:0 auto}
+.kuiz{min-height:calc(100vh - 110px);min-height:calc(100dvh - 110px);display:grid;align-content:start;gap:20px;max-width:640px;margin:0 auto}
 .prog{height:14px;background:var(--sil2);border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .25s}
 .soal{font:700 clamp(24px,5vw,31px)/1.22 var(--h);min-height:3.7em;display:flex;align-items:center;text-wrap:balance}
@@ -109,7 +106,7 @@ section{scroll-margin-top:64px}
 .tbl td,.tbl th{text-align:left;padding:12px 8px;border-bottom:2px solid var(--sil2);vertical-align:middle}
 .tbl th{font-size:14px;color:var(--soft)}
 footer{background:var(--c2);color:#fff;padding:30px max(5vw,18px);font-size:14px}
-footer div{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between}
+footer p{flex:1 1 100%;max-width:none}footer div{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:99px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
 #toast.on{opacity:1}
 .qr svg{width:100%;max-width:340px;height:auto;display:block}
@@ -117,7 +114,6 @@ footer div{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 30
 .kpi b{display:block;font:800 clamp(28px,5vw,44px)/1.05 var(--h);color:var(--c)}
 @media(max-width:760px){
 .hero,.hhero,.edi,.dua{grid-template-columns:minmax(0,1fr)}
-.enam{grid-template-columns:minmax(0,1fr);gap:14px}
 .hhero .g{width:min(66vw,260px);justify-self:center;grid-row:1}
 .dulang{border-radius:34px}.dulang>div{border-radius:24px;padding:12px 6px}
 .edi a{grid-template-columns:minmax(0,1fr) 112px;min-height:0}
@@ -126,7 +122,7 @@ footer div{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 30
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{
-.nop,.nav,.top,#toast{display:none!important}
+.nop,.nav,#toast{display:none!important}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.band{padding:18px 8mm}.br,.ayat,.min,.dua>div{break-inside:avoid}
+.band{padding:18px 8mm}.br,.ayat,.min,.not,.dua>div{break-inside:avoid}
 }
