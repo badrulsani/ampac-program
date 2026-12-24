@@ -62,13 +62,18 @@ input:focus,select:focus,textarea:focus{border-color:var(--c);outline:none}
 .kuiz{min-height:calc(100vh - 110px);min-height:calc(100dvh - 110px);display:grid;align-content:start;gap:20px;max-width:640px;margin:0 auto}
 .prog{height:14px;background:var(--sil2);border-radius:99px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .25s}
-.soal{font:700 clamp(24px,5vw,31px)/1.22 var(--h);min-height:3.7em;display:flex;align-items:center;text-wrap:balance}
-.pil{display:grid;gap:10px}
-.pil button{display:flex;align-items:center;gap:14px;min-height:56px;padding:8px 20px;border:2px solid var(--sil);border-radius:18px;background:#fff;font-weight:700;text-align:left}
-.pil button:hover{border-color:var(--c)}
-.pil i{width:34px;height:34px;display:grid;place-items:center;flex:none}
-.pil i::after{content:"";width:var(--z);height:var(--z);border-radius:50%;background:var(--sil)}
-.pil .on{background:var(--c);border-color:var(--c);color:#fff}.pil .on i::after{background:#fff}
+.soal{font:700 clamp(23px,5vw,30px)/1.22 var(--h);min-height:3.7em;display:flex;align-items:center;text-wrap:balance}
+.pil{display:grid;gap:12px}
+.pil button{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:76px;padding:12px 18px;border:2px solid var(--sil);border-radius:20px;background:#fff;font-weight:600;font-size:17px;line-height:1.4;text-align:left}
+@media(hover:hover){.pil button:hover{border-color:var(--c)}}
+.pil b{flex:none;font:800 14px/1.1 var(--h);padding:8px 12px 6px;border-radius:99px;text-align:center}
+.pil b:empty{display:none}
+.pil .on{background:var(--c);border-color:var(--c);color:#fff}.pil .on b{background:#fff;color:var(--c)}
+.pil .tak{background:var(--sil2);border-color:#8E8A93;border-style:dashed}.pil .tak b{background:var(--ink);color:#fff}
+.arah{display:flex;align-items:center;gap:10px;font-size:18px;color:var(--c);min-height:36px}
+.arah i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:800 18px/1 var(--h);padding-top:3px}
+.arah b{white-space:nowrap}
+.cara{margin:0;padding-left:24px;display:grid;gap:8px;font-size:17px}
 /* laporan */
 .hhero{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,340px);align-items:center;gap:24px;max-width:1080px;margin:0 auto}
 .hhero .g{background:radial-gradient(circle at 40% 30%,#fff,#D9DCE2 70%,#B9BDC7);border-radius:50%;aspect-ratio:1;display:grid;place-items:center;position:relative}
