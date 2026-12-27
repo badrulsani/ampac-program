@@ -8,6 +8,7 @@ Ujian cara menjadi jelas, dengan lima lampu: Jejak, Eksplorasi, Logik, Aksi dan 
 
 - `jelas/` ialah portal. Muat naik keseluruhan folder ke hosting, contohnya `akademiampac.com/jelas/`.
 - `jelas/data.js` mengandungi semua soalan dan ayat laporan.
+- `jelas/gambar/` mengandungi gambar lima kategori dan pratonton WhatsApp (`kongsi.jpg`).
 - `jelas/config.js` mengandungi alamat portal dan pautan API.
 - `jelas-pelayan/jelas_sheets.gs` ialah pelayan Google Sheet pilihan untuk peta pasukan automatik. Langkah pemasangan ada di bahagian atas fail. Jangan letak kunci fasilitator dalam repo atau `config.js`.
 - `jelas/qrcode.js` oleh Kazuhiko Arase, lesen MIT.

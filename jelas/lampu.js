@@ -13,6 +13,9 @@ var LUKIS = [
 ];
 function alamatGambar(i) { return "gambar/" + LAMPU[i].n.toLowerCase() + ".jpg"; }
 function lampu(i, z, bulat) { // satu tingkap malam
-  if (TETAPAN.GAMBAR) return '<img class="lmp" alt="" src="' + alamatGambar(i) + '" width="' + (z || 72) + '" height="' + (z || 72) + '" style="object-fit:cover;border-radius:' + (bulat === 0 ? 0 : "20%") + '">';
+  if (TETAPAN.GAMBAR) return '<img class="lmp" alt="" src="' + (z && z <= 100 ? alamatGambar(i).replace(".jpg", "-kecil.jpg") : alamatGambar(i)) + '" width="' + (z || 72) + '" height="' + (z || 72) + '" style="object-fit:cover;object-position:' + ["67% 5%", "50% 25%", "28% 50%", "57% 8%", "50% 45%"][i] + ";border-radius:" + (bulat === 0 ? 0 : z > 100 ? "22px" : "20%") + '">';
   return '<svg class="lmp" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="' + (z || 72) + '" height="' + (z || 72) + '" aria-hidden="true"><clipPath id="k' + (lampu.id = (lampu.id || 0) + 1) + '"><rect width="200" height="200" rx="' + (bulat === 0 ? 0 : 40) + '"/></clipPath><g clip-path="url(#k' + lampu.id + ')"><rect width="200" height="200" fill="#0E4A50"/>' + LUKIS[i] + "</g></svg>";
+}
+function foto(i) { // gambar lebar penuh lajur
+  return '<div class="foto">' + lampu(i, TETAPAN.GAMBAR ? 1000 : 110, TETAPAN.GAMBAR ? 0 : 1) + "</div>";
 }

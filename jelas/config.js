@@ -5,9 +5,9 @@
 var TETAPAN = {
   API: "",
   URL: "https://akademiampac.com/jelas/",
-  /* Tukar kepada true selepas lima gambar ada dalam folder gambar/ :
-     jejak.jpg, eksplorasi.jpg, logik.jpg, aksi.jpg, sembang.jpg (segi empat sama, 1000 x 1000) */
-  GAMBAR: false,
+  /* Gambar dalam folder gambar/ : nama.jpg (1000 x 1000) dan nama-kecil.jpg (240 x 240, potongan dekat).
+     Tukar kepada false untuk guna lukisan ringkas dalam lampu.js. */
+  GAMBAR: true,
   /* Logo untuk latar gelap. Biar kosong untuk nama bertulis. */
   LOGO: "logo-jelas.svg"
 };

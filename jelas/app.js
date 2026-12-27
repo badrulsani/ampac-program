@@ -40,7 +40,7 @@ function utama() {
     (TETAPAN.API ? '<label class="semak"><input type="checkbox" id="iz"><span>Saya izinkan jawapan saya dihantar tanpa nama untuk peta pasukan dan penambahbaikan soalan.</span></label>' : "") +
     '<button class="btn">Pasang lampu saya</button><p class="nota">Jawapan dan laporan disimpan dalam peranti ini sahaja' + (TETAPAN.API ? ", kecuali anda memberi izin di atas" : "") + ".</p></form></section>" +
     '<section class="terang"><div class="isi"><h2>Lima lampu, lima cara untuk jadi jelas</h2><p>Setiap orang ada kelima-limanya. Yang berbeza ialah lampu mana yang anda capai dahulu.</p><div class="lima">' +
-    LAMPU.map(function (x, i) { return "<article>" + lampu(i, 88) + "<div><h3>" + x.n + "</h3><p>" + x.d + ".</p></div></article>"; }).join("") + "</div></div></section>" +
+    LAMPU.map(function (x, i) { return "<article>" + foto(i) + "<div><h3>" + x.n + "</h3><p>" + x.d + ".</p></div></article>"; }).join("") + "</div></div></section>" +
     '<section class="kuning"><div class="isi dua-lajur"><div><h2>Untuk anda</h2>' + li(["Potensi yang sudah bersinar dan potensi yang masih terpendam", "Risiko bila kekuatan digunakan terlalu banyak", "Tindakan khusus untuk bahagian yang masih malap", "Manual diri untuk dikongsi dengan ketua atau rakan", "Pelan 30 hari yang boleh ditanda"]) + "</div>" +
     "<div><h2>Untuk organisasi</h2>" + li(["Peta kekuatan pasukan tanpa mendedahkan nama", "Titik lemah dalam aliran kerja, dari masalah hingga pelaksanaan", "Cadangan proses dan norma kerja", "Kumpulan seimbang untuk aktiviti atau projek", "Pelan pemerkasaan 90 hari"]) + '<a class="btn" href="#fasilitator">Buka panel fasilitator</a></div></div></section>' + kaki());
   $("#mula").onsubmit = function (e) {
@@ -67,7 +67,7 @@ function ujian() {
   kunciKlik = false;
   if (d.b < q.b) {
     var B = BAHAGIAN[q.b];
-    pasang(kepala() + maju + '<section class="soal pembuka"><div class="isi">' + lampu(B[2], 150) + "<p>Bahagian " + q.b + " daripada 3</p><h1>" + B[0] + '</h1><p class="besar">' + B[1] + '</p><button class="btn" id="terus">Teruskan</button></div></section>');
+    pasang(kepala() + maju + '<section class="soal pembuka"><div class="isi">' + foto(B[2]) + "<p>Bahagian " + q.b + " daripada 3</p><h1>" + B[0] + '</h1><p class="besar">' + B[1] + '</p><button class="btn" id="terus">Teruskan</button></div></section>');
     $("#terus").onclick = function () { d.b = q.b; simpan("jawab", d, S); ujian(); }; return;
   }
   var h = kepala() + maju + '<section class="soal"><div class="isi"><p class="kira">Soalan ' + (i + 1) + " daripada " + Q.length + "</p>";
@@ -128,7 +128,7 @@ function laporan() {
   if (!r) { location.replace("#"); return; }
   var p = pcs(r.s), a = analisis(p), g = gabungan(a.T), x = LAMPU[a.T[0]], y = LAMPU[a.T[1]], gl = LAMPU[a.gelap], sl = LAMPU[a.silau], nm = r.nm || "Anda";
   var tanda = ambil("pelan_" + z.t) || {}, pl = pelan30(a), jum = pl.reduce(function (n, m) { return n + m[2].length; }, 0);
-  var h = kepala('<a class="pautan" href="#">Laman utama</a>') + '<section class="wira hasil"><div class="isi"><div class="pasang">' + lampu(a.T[0], 190) + lampu(a.T[1], 118) + "</div><div><p>Laporan " + esc(nm) + "</p><h1>" + g[0] + '</h1><p class="besar">' + g[1] + "</p><p>Lampu utama <b>" + x.n + "</b>, disokong oleh <b>" + y.n + "</b>.</p></div></div></section>" +
+  var h = kepala('<a class="pautan" href="#">Laman utama</a>') + '<section class="wira hasil"><div class="isi"><div class="pasang">' + lampu(a.T[0], 360) + lampu(a.T[1], 140) + "</div><div><p>Laporan " + esc(nm) + "</p><h1>" + g[0] + '</h1><p class="besar">' + g[1] + "</p><p>Lampu utama <b>" + x.n + "</b>, disokong oleh <b>" + y.n + "</b>.</p></div></div></section>" +
     '<nav class="lompat" aria-label="Bahagian laporan"><a data-l="potensi">Potensi</a><a data-l="risiko">Risiko</a><a data-l="pelan">Pelan 30 hari</a><a data-l="manual">Manual diri</a><a data-l="kawan">Rakan</a><a data-l="kongsi">Kongsi</a></nav>';
   if (z.r) h += '<div class="isi amaran"><b>Baca keputusan ini dengan berhati-hati.</b> Jawapan anda sangat pantas atau terlalu kerap pada kedudukan yang sama. Ulang ujian bila ada masa yang tenang untuk gambaran yang lebih tepat.</div>';
   if (a.julat < 17) h += '<div class="isi amaran"><b>Cahaya anda agak seimbang.</b> Jarak antara lampu kecil, jadi anda mudah menyesuaikan diri. Baca lampu utama sebagai kecenderungan ringan.</div>';
@@ -136,7 +136,7 @@ function laporan() {
     "<h3>Peta cahaya</h3><p>50 ialah paras tengah diri anda sendiri. Skor ini membandingkan lampu dalam diri anda, bukan anda dengan orang lain.</p>" + palang(p.n, a.ru, "Kecenderungan", "Digunakan sebulan ini") +
     (a.pendam >= 0 ? '<div class="kotak">' + lampu(a.pendam, 84) + "<div><h3>Potensi terpendam: " + LAMPU[a.pendam].n + "</h3><p>Anda cenderung kepada lampu ini, tetapi jarang menggunakannya sebulan ini. " + LAMPU[a.pendam].beri + " Mungkin peranan sekarang belum memberinya ruang. Minggu 2 dalam pelan anda dikhaskan untuk menghidupkannya.</p></div></div>" : "") +
     (a.paksa >= 0 ? '<div class="kotak">' + lampu(a.paksa, 84) + "<div><h3>Lampu yang banyak guna tenaga: " + LAMPU[a.paksa].n + "</h3><p>Anda kerap menggunakannya walaupun ia bukan kecenderungan utama. Anda boleh, tetapi ia mungkin lebih memenatkan. Rancang masa rehat selepasnya, atau kongsi beban itu dengan orang yang kuat di sini.</p></div></div>" : "") + "</div></section>";
-  h += '<section class="gelap" id="s-risiko"><div class="isi"><h2>Risiko dan tindakan</h2><div class="dua-lajur"><div>' + lampu(a.silau, 110) + "<h3>Bila lampu terlalu silau</h3><p><b>" + sl.silau.n + ".</b> " + (a.silau === a.gelap ? "Lampu ini jarang anda guna dalam keadaan biasa, tetapi muncul bila tertekan. " : "") + sl.silau.k + "</p><blockquote>" + jikaMaka(a.silau) + "</blockquote>" + li(sl.silau.buat) + "</div><div>" + lampu(a.gelap, 110) + "<h3>Lampu yang masih malap: " + gl.n + "</h3><p>" + gl.gelap.k + "</p><p><b>Cara menguatkannya:</b></p>" + li(gl.gelap.buat) + "<p>Tidak perlu jadi pakar. Cukup kuat untuk tidak tersandung, dan cari rakan yang terang di sini.</p></div></div></div></section>";
+  h += '<section class="gelap" id="s-risiko"><div class="isi"><h2>Risiko dan tindakan</h2><div class="dua-lajur"><div>' + foto(a.silau) + "<h3>Bila lampu terlalu silau</h3><p><b>" + sl.silau.n + ".</b> " + (a.silau === a.gelap ? "Lampu ini jarang anda guna dalam keadaan biasa, tetapi muncul bila tertekan. " : "") + sl.silau.k + "</p><blockquote>" + jikaMaka(a.silau) + "</blockquote>" + li(sl.silau.buat) + "</div><div>" + foto(a.gelap) + "<h3>Lampu yang masih malap: " + gl.n + "</h3><p>" + gl.gelap.k + "</p><p><b>Cara menguatkannya:</b></p>" + li(gl.gelap.buat) + "<p>Tidak perlu jadi pakar. Cukup kuat untuk tidak tersandung, dan cari rakan yang terang di sini.</p></div></div></div></section>";
   h += '<section class="kuning" id="s-pelan"><div class="isi"><h2>Pelan 30 hari</h2><p id="siap"></p>' + pl.map(function (m, i) {
     return '<div class="minggu"><h3>' + m[0] + "<span>" + m[1] + "</span></h3>" + m[2].map(function (t, k) { var id = i + "_" + k; return '<label class="semak"><input type="checkbox" data-p="' + id + '"' + (tanda[id] ? " checked" : "") + "><span>" + esc(t) + "</span></label>"; }).join("") + "</div>";
   }).join("") + '<button class="btn" id="salinpelan">Salin pelan saya</button></div></section>';
@@ -163,7 +163,7 @@ function laporan() {
     e.preventDefault(); var b = bacaKod($("#kk").value);
     if (!b) { $("#hkawan").innerHTML = "<p>Kod tidak lengkap. Minta rakan salin semula kod penuh bermula dengan JL2.</p>"; return; }
     var c = analisis(pcs(b.s)), kx = LAMPU[c.T[0]], bn = esc(b.nm || "Rakan anda"), sama = c.T[0] === a.T[0];
-    $("#hkawan").innerHTML = '<div class="dua-lajur"><div>' + lampu(c.T[0], 100) + "<h3>Untuk " + bn + " jadi jelas</h3><p>" + kx.kenapa.replace(/\b[Aa]nda\b/g, function (w) { return w === "Anda" ? "Rakan ini" : "rakan ini"; }) + "</p><p><b>Mulakan dengan bertanya:</b> " + kx.tanya + "</p><p><b>Elakkan:</b> " + kx.jangan + "</p></div><div>" + lampu(a.T[0], 100) + "<h3>Untuk anda jadi jelas</h3><p><b>Beritahu " + bn + ":</b> " + x.arahan + "</p><p><b>Minta elakkan:</b> " + x.jangan + "</p></div></div><blockquote>" +
+    $("#hkawan").innerHTML = '<div class="dua-lajur"><div>' + foto(c.T[0]) + "<h3>Untuk " + bn + " jadi jelas</h3><p>" + kx.kenapa.replace(/\b[Aa]nda\b/g, function (w) { return w === "Anda" ? "Rakan ini" : "rakan ini"; }) + "</p><p><b>Mulakan dengan bertanya:</b> " + kx.tanya + "</p><p><b>Elakkan:</b> " + kx.jangan + "</p></div><div>" + foto(a.T[0]) + "<h3>Untuk anda jadi jelas</h3><p><b>Beritahu " + bn + ":</b> " + x.arahan + "</p><p><b>Minta elakkan:</b> " + x.jangan + "</p></div></div><blockquote>" +
       (sama ? "Lampu utama kamu sama. Mudah sefaham, tetapi risiko yang sama juga boleh berlaku serentak: " + kecil(x.silau.n) + ". Jemput orang ketiga yang berbeza sebelum keputusan besar." : "Kamu saling melengkapi. " + x.n + " membawa " + kecil(x.d.replace("Jelas bila ada ", "").replace("Jelas bila ", "cara ")) + ", " + kx.n + " membawa " + kecil(kx.d.replace("Jelas bila ada ", "").replace("Jelas bila ", "cara ")) + ". Setuju dahulu siapa memulakan dan siapa menyemak.") + "</blockquote>";
   };
 }
@@ -171,12 +171,12 @@ function kad(nm, a, g) {
   var c = document.createElement("canvas"), k = c.getContext("2d"), im = new Image(), lg = new Image(); c.width = 1080; c.height = 1350;
   function teks(t, y, sz, w, fnt, wn) { k.font = w + " " + sz + "px " + fnt; k.fillStyle = wn; var b = "", o = []; t.split(" ").forEach(function (s) { if (k.measureText(b + s).width > 900 && b) { o.push(b); b = ""; } b += s + " "; }); o.push(b); o.forEach(function (s, i) { k.fillText(s.trim(), 540, y + i * sz * 1.25); }); return y + o.length * sz * 1.25; }
   function lukis() {
-    k.fillStyle = "#0B3B40"; k.fillRect(0, 0, 1080, 1350); k.drawImage(im, 290, 90, 500, 500); k.textAlign = "center";
+    k.fillStyle = "#0B3B40"; k.fillRect(0, 0, 1080, 1350); if (TETAPAN.GAMBAR) { k.drawImage(im, 0, -40, 1080, 1080); var gr = k.createLinearGradient(0, 380, 0, 640); gr.addColorStop(0, "rgba(11,59,64,0)"); gr.addColorStop(1, "#0B3B40"); k.fillStyle = gr; k.fillRect(0, 380, 1080, 260); k.fillStyle = "#0B3B40"; k.fillRect(0, 639, 1080, 711); } else k.drawImage(im, 290, 90, 500, 500); k.textAlign = "center";
     var y = teks(nm, 680, 44, 600, "Figtree, sans-serif", "#D6E8E4"); y = teks(g[0], y + 50, 100, 800, "Gabarito, sans-serif", "#FFD65C"); y = teks(g[1], y + 5, 42, 500, "Figtree, sans-serif", "#FFFFFF");
     teks(LAMPU[a.T[0]].n + " + " + LAMPU[a.T[1]].n, Math.min(Math.max(y + 30, 1080), 1125), 46, 700, "Figtree, sans-serif", "#FFFFFF");
     if (lg.naturalWidth) { var lw = 250, lh = lw * lg.naturalHeight / lg.naturalWidth; k.drawImage(lg, 540 - lw / 2, 1165, lw, lh); teks("oleh AMPAC", 1318, 28, 600, "Figtree, sans-serif", "#D6E8E4"); } else teks("J.E.L.A.S. oleh AMPAC", 1270, 36, 600, "Figtree, sans-serif", "#D6E8E4");
-    var u = c.toDataURL("image/png");
-    $("#gkad").innerHTML = '<img class="kadimg" alt="Kad kongsi: ' + esc(nm) + ", " + g[0] + '" src="' + u + '"><p>' + (dalamClaude ? "Tekan lama atau klik kanan pada gambar untuk menyimpannya." : '<a class="btn" download="jelas-' + esc(nm.replace(/[^\p{L}\p{N}]+/gu, "-")) + '.png" href="' + u + '">Muat turun kad</a>') + "</p>";
+    var u = c.toDataURL("image/jpeg", .92);
+    $("#gkad").innerHTML = '<img class="kadimg" alt="Kad kongsi: ' + esc(nm) + ", " + g[0] + '" src="' + u + '"><p>' + (dalamClaude ? "Tekan lama atau klik kanan pada gambar untuk menyimpannya." : '<a class="btn" download="jelas-' + esc(nm.replace(/[^\p{L}\p{N}]+/gu, "-")) + '.jpg" href="' + u + '">Muat turun kad</a>') + "</p>";
     $("#gkad").scrollIntoView({ block: "nearest" });
   }
   im.onload = function () { if (document.fonts && document.fonts.ready) document.fonts.ready.then(lukis); else lukis(); };
