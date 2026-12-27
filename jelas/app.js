@@ -38,8 +38,7 @@ function utama() {
     '<section class="mula"><form id="mula" class="isi"><h2>Mula ujian</h2><p>28 soalan, lebih kurang 7 minit. Tiada jawapan yang paling bagus. Semuanya munasabah, jadi pilih yang paling anda.</p>' +
     '<label for="nm">Nama panggilan</label><input id="nm" maxlength="24" autocomplete="nickname" value="' + esc(d.nm || "") + '">' +
     '<label for="pg">Kod program <small>(jika diberi)</small></label><input id="pg" maxlength="30" autocapitalize="characters" autocomplete="off" value="' + esc(p) + '">' +
-    (TETAPAN.API ? '<label class="semak"><input type="checkbox" id="iz"><span>Saya izinkan jawapan saya dihantar tanpa nama untuk peta pasukan dan penambahbaikan soalan.</span></label>' : "") +
-    '<button class="btn">Pasang lampu saya</button><p class="nota">Jawapan dan laporan disimpan dalam peranti ini sahaja' + (TETAPAN.API ? ", kecuali anda memberi izin di atas" : "") + ".</p></form></section>" +
+    '<button class="btn">Pasang lampu saya</button><p class="nota">' + (TETAPAN.API ? "Bila selesai, jawapan anda dihantar secara automatik kepada AMPAC tanpa nama untuk laporan kumpulan. Laporan peribadi kekal dalam peranti ini." : "Jawapan dan laporan disimpan dalam peranti ini sahaja.") + "</p></form></section>" +
     '<section class="terang"><div class="isi"><h2>Lima lampu, lima cara untuk jadi jelas</h2><p>Setiap orang ada kelima-limanya. Yang berbeza ialah lampu mana yang anda capai dahulu.</p><div class="lima">' +
     LAMPU.map(function (x, i) { return "<article>" + foto(i) + "<div><h3>" + x.n + "</h3><p>" + x.d + ".</p></div></article>"; }).join("") + "</div></div></section>" +
     '<section class="kuning"><div class="isi dua-lajur"><div><h2>Untuk anda</h2>' + li(["Potensi yang sudah bersinar dan potensi yang masih terpendam", "Risiko bila kekuatan digunakan terlalu banyak", "Tindakan khusus untuk bahagian yang masih malap", "Manual diri untuk dikongsi dengan ketua atau rakan", "Pelan 30 hari yang boleh ditanda"]) + "</div>" +
@@ -47,10 +46,9 @@ function utama() {
   $("#mula").onsubmit = function (e) {
     e.preventDefault(); var nm = namaBersih($("#nm").value);
     if (!nm) { toast("Tulis nama panggilan anda dahulu."); $("#nm").focus(); return; }
-    if ($("#iz") && $("#iz").checked && !kodProg($("#pg").value)) { toast("Isi kod program supaya skor sampai ke program yang betul."); $("#pg").focus(); return; }
     simpan("saya", { nm: nm });
-    simpan("jawab", { nm: nm, p: kodProg($("#pg").value), iz: !!($("#iz") && $("#iz").checked), j: [], m: Date.now(), b: 0 }, S);
-    ambilMem = ambil("jawab", S) || { nm: nm, p: "", iz: false, j: [], m: Date.now(), b: 0 };
+    simpan("jawab", { nm: nm, p: kodProg($("#pg").value), j: [], m: Date.now(), b: 0 }, S);
+    ambilMem = ambil("jawab", S) || { nm: nm, p: "", j: [], m: Date.now(), b: 0 };
     location.hash = "ujian";
   };
 }
@@ -98,10 +96,10 @@ function tamat(d) {
   var s = kiraSkor(d.j), rata = jawapanRagu(d.j), laju = Date.now() - d.m < 75000;
   var sj = sejarah();
   sj.push({ k: buatKod(d.j, d.nm), t: Date.now(), p: d.p, r: rata || laju }); simpan("sejarah", sj.slice(-12));
-  if (d.iz && TETAPAN.API && d.p) {
+  if (TETAPAN.API) {
     var id = ambil("id") || (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)); simpan("id", id);
-    fetch(TETAPAN.API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ a: "hantar", id: id, p: d.p, n: s.n, u: s.u, t: s.t, j: kodJawapan(d.j) }) })
-      .then(function (r) { return r.json(); }).then(function (r) { toast(r.ok ? "Skor dihantar tanpa nama ke peta pasukan." : "Skor tidak dapat dihantar. Beri kod anda kepada fasilitator."); })
+    fetch(TETAPAN.API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ a: "hantar", id: id, p: d.p || "UMUM", n: s.n, u: s.u, t: s.t, j: kodJawapan(d.j) }) })
+      .then(function (r) { return r.json(); }).then(function (r) { toast(r.ok ? "Skor dihantar tanpa nama kepada AMPAC." : "Skor tidak dapat dihantar. Beri kod anda kepada fasilitator."); })
       .catch(function () { toast("Skor tidak dapat dihantar. Beri kod anda kepada fasilitator."); });
   }
   ambilMem = null; buang("jawab", S); location.replace("#laporan");
@@ -194,7 +192,7 @@ function fasilitator() {
   pasang(kepala('<a class="pautan" href="#">Laman utama</a>') + '<section class="wira nipis"><div class="isi"><h1>Panel fasilitator</h1><p class="besar">Dari jawapan peserta kepada pelan pemerkasaan pasukan.</p></div></section>' +
     '<section class="terang"><div class="isi dua-lajur"><div><h2>Jemput peserta</h2><label for="fp">Kod program</label><input id="fp" maxlength="30" value="' + esc(p) + '" placeholder="Contoh: SEMARAK27"><p id="ql" class="kod"></p><button class="btn" id="qs">Salin pautan</button>' + (dalamClaude ? '<p class="nota">QR ini menuju ke alamat portal AMPAC dan hanya berfungsi selepas fail dimuat naik ke sana.</p>' : "") + '</div><div id="qr"></div></div></section>' +
     '<section class="kuning"><div class="isi"><h2>Kumpul keputusan</h2><p>Minta peserta menghantar kod mereka ke kumpulan WhatsApp. Salin semua mesej itu dan tampal di sini. Sistem akan mencari kod dan mengabaikan ayat lain.</p><form id="ft"><label for="tk">Kod peserta</label><textarea id="tk" rows="5"></textarea><div class="butang"><button class="btn">Jana laporan pasukan</button><button type="button" class="btn dua" id="cth">Lihat data contoh</button></div></form>' +
-    (TETAPAN.API ? '<form id="fl"><h3>Atau ambil terus daripada peserta yang memberi izin</h3><label for="kf">Kunci fasilitator</label><input id="kf" type="password" autocomplete="off"><button class="btn">Ambil keputusan</button></form>' : "") + '</div></section><div id="lap" aria-live="polite"></div>' + kaki(), "Panel fasilitator J.E.L.A.S.");
+    (TETAPAN.API ? '<form id="fl"><h3>Atau ambil terus dari Google Sheet</h3><label for="kf">Kunci fasilitator</label><input id="kf" type="password" autocomplete="off"><button class="btn">Ambil keputusan</button></form>' : "") + '</div></section><div id="lap" aria-live="polite"></div>' + kaki(), "Panel fasilitator J.E.L.A.S.");
   function qr() { var v = kodProg($("#fp").value), u = pautanProg(v), q = qrcode(0, "M"); simpan("prog", v); q.addData(u); q.make(); $("#qr").innerHTML = q.createSvgTag({ cellSize: 8, margin: 16, scalable: true }); $("#qr svg").setAttribute("role", "img"); $("#qr svg").setAttribute("aria-label", "Kod QR ke " + u); $("#ql").textContent = u; }
   qr(); $("#fp").oninput = qr; $("#qs").onclick = function () { salin($("#ql").textContent, "Pautan disalin."); };
   $("#ft").onsubmit = function (e) { e.preventDefault(); var l = semuaKod($("#tk").value); if (!l.length) { toast("Tiada kod JL2 yang sah dijumpai."); return; } pasukan = { l: l, g: agregat(l.map(function (x) { return x.s; })), q: kiraan(l.map(function (x) { return x.j; })) }; papar(); };
@@ -246,7 +244,7 @@ function papar(senyap) {
   if (!senyap) L.scrollIntoView();
 }
 function penafian() {
-  pasang(kepala('<a class="pautan" href="#">Laman utama</a>') + '<section class="terang"><div class="isi"><h1>Cara guna dan penafian</h1>' + li(PENAFIAN) + "<h2>Cara skor dikira</h2><p>Bahagian 1 mengira kecenderungan: satu mata ditambah untuk pilihan \u201cpaling kena\u201d dan satu mata ditolak untuk \u201cpaling tidak kena\u201d. Bahagian 2 membandingkan setiap lampu dengan setiap lampu lain mengikut penggunaan sebulan ini. Bahagian 3 mengenal pasti tanda bila tertekan. Semua bahagian memerlukan pilihan, jadi tidak mungkin semua lampu mendapat skor tinggi. Skor membandingkan lima lampu dalam diri orang yang sama, bukan seorang dengan seorang yang lain.</p><h2>Data anda</h2><p>Jawapan dan laporan disimpan dalam pelayar peranti ini. Kod keputusan mengandungi jawapan dan nama panggilan. " + (TETAPAN.API ? "Jika anda memberi izin, jawapan dihantar tanpa nama kepada AMPAC untuk laporan pasukan." : "Versi ini tidak menghantar skor ke mana-mana pelayan.") + ' Laporan pasukan hanya dibuka dengan sekurang-kurangnya 5 peserta.</p><button class="btn dua" id="padam">Padam data saya dari peranti ini</button><h2>Hak cipta</h2><p>Model, soalan, laporan dan ilustrasi J.E.L.A.S. dibina khas untuk AMPAC Human Development Sdn Bhd. J.E.L.A.S. tiada kaitan dengan mana-mana ujian atau jenama lain.</p></div></section>' + kaki(), "Penafian J.E.L.A.S.");
+  pasang(kepala('<a class="pautan" href="#">Laman utama</a>') + '<section class="terang"><div class="isi"><h1>Cara guna dan penafian</h1>' + li(PENAFIAN) + "<h2>Cara skor dikira</h2><p>Bahagian 1 mengira kecenderungan: satu mata ditambah untuk pilihan \u201cpaling kena\u201d dan satu mata ditolak untuk \u201cpaling tidak kena\u201d. Bahagian 2 membandingkan setiap lampu dengan setiap lampu lain mengikut penggunaan sebulan ini. Bahagian 3 mengenal pasti tanda bila tertekan. Semua bahagian memerlukan pilihan, jadi tidak mungkin semua lampu mendapat skor tinggi. Skor membandingkan lima lampu dalam diri orang yang sama, bukan seorang dengan seorang yang lain.</p><h2>Data anda</h2><p>Jawapan dan laporan disimpan dalam pelayar peranti ini. Kod keputusan mengandungi jawapan dan nama panggilan. " + (TETAPAN.API ? "Bila ujian selesai, jawapan dihantar secara automatik kepada AMPAC tanpa nama, bersama kod program, untuk laporan pasukan dan penambahbaikan soalan." : "Versi ini tidak menghantar skor ke mana-mana pelayan.") + ' Laporan pasukan hanya dibuka dengan sekurang-kurangnya 5 peserta.</p><button class="btn dua" id="padam">Padam data saya dari peranti ini</button><h2>Hak cipta</h2><p>Model, soalan, laporan dan ilustrasi J.E.L.A.S. dibina khas untuk AMPAC Human Development Sdn Bhd. J.E.L.A.S. tiada kaitan dengan mana-mana ujian atau jenama lain.</p></div></section>' + kaki(), "Penafian J.E.L.A.S.");
   $("#padam").onclick = function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(KUNCI) === 0) localStorage.removeItem(k); }); } catch (e) {} buang("jawab", S); ambilMem = null; pasukan = null; toast("Data dalam peranti ini sudah dipadam."); };
 }
 function laluan() { var h = location.hash.replace("#", ""); if (h !== "ujian") sementara = null; ({ ujian: ujian, laporan: laporan, fasilitator: fasilitator, penafian: penafian }[h] || utama)(); }
