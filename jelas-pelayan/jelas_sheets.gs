@@ -14,6 +14,11 @@ function doPost(e) {
     return jawab({ ok: false, e: "Permintaan tidak dikenali." });
   } catch (x) { return jawab({ ok: false, e: "Permintaan tidak dapat diproses." }); }
 }
+function doGet() { // buka pautan /exec dalam pelayar untuk semak pemasangan
+  var ada = !!PropertiesService.getScriptProperties().getProperty("KUNCI_FASILITATOR");
+  helaian();
+  return ContentService.createTextOutput(ada ? "Pelayan JELAS sedia." : "Pelayan JELAS hidup, tetapi KUNCI_FASILITATOR belum diisi dalam Script Properties.");
+}
 function jawab(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function helaian() {
   var b = SpreadsheetApp.getActive(), h = b.getSheetByName(HELAIAN);
