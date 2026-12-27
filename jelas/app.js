@@ -21,7 +21,7 @@ function salin(t, m) {
 function li(a) { return "<ul>" + a.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>"; }
 function bulat(x) { return Math.max(0, Math.min(100, Math.round(x))); }
 function kecil(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
-function kepala(l) { return '<header class="atas"><a href="#" aria-label="Laman utama J.E.L.A.S.">' + (TETAPAN.LOGO ? '<img src="' + TETAPAN.LOGO + '" alt="J.E.L.A.S." height="36">' : "<b>J.E.L.A.S.</b>") + "</a>" + (l || "") + "</header>"; }
+function kepala(l) { return '<img class="logo-cetak" src="logo-jelas-cerah.svg" alt=""><header class="atas"><a href="#" aria-label="Laman utama J.E.L.A.S.">' + (TETAPAN.LOGO ? '<img src="' + TETAPAN.LOGO + '" alt="J.E.L.A.S.">' : "<b>J.E.L.A.S.</b>") + "</a>" + (l || "") + "</header>"; }
 function kaki() { return '<footer><img src="logo-ampac.png" alt="AMPAC" width="126" height="27"><p>AMPAC Human Development Sdn Bhd</p><nav><a href="#fasilitator">Panel fasilitator</a><a href="#penafian">Cara guna dan penafian</a></nav></footer>'; }
 function pasang(h, t) { A.innerHTML = h; window.scrollTo(0, 0); document.title = t || "J.E.L.A.S. oleh AMPAC"; }
 
@@ -168,20 +168,21 @@ function laporan() {
   };
 }
 function kad(nm, a, g) {
-  var c = document.createElement("canvas"), k = c.getContext("2d"), im = new Image(); c.width = 1080; c.height = 1350;
+  var c = document.createElement("canvas"), k = c.getContext("2d"), im = new Image(), lg = new Image(); c.width = 1080; c.height = 1350;
   function teks(t, y, sz, w, fnt, wn) { k.font = w + " " + sz + "px " + fnt; k.fillStyle = wn; var b = "", o = []; t.split(" ").forEach(function (s) { if (k.measureText(b + s).width > 900 && b) { o.push(b); b = ""; } b += s + " "; }); o.push(b); o.forEach(function (s, i) { k.fillText(s.trim(), 540, y + i * sz * 1.25); }); return y + o.length * sz * 1.25; }
   function lukis() {
     k.fillStyle = "#0B3B40"; k.fillRect(0, 0, 1080, 1350); k.drawImage(im, 290, 90, 500, 500); k.textAlign = "center";
     var y = teks(nm, 680, 44, 600, "Figtree, sans-serif", "#D6E8E4"); y = teks(g[0], y + 50, 100, 800, "Gabarito, sans-serif", "#FFD65C"); y = teks(g[1], y + 5, 42, 500, "Figtree, sans-serif", "#FFFFFF");
-    teks(LAMPU[a.T[0]].n + " + " + LAMPU[a.T[1]].n, Math.max(y + 40, 1130), 46, 700, "Figtree, sans-serif", "#FFFFFF");
-    teks("J.E.L.A.S. oleh AMPAC", 1270, 36, 600, "Figtree, sans-serif", "#D6E8E4");
+    teks(LAMPU[a.T[0]].n + " + " + LAMPU[a.T[1]].n, Math.min(Math.max(y + 30, 1080), 1125), 46, 700, "Figtree, sans-serif", "#FFFFFF");
+    if (lg.naturalWidth) { var lw = 250, lh = lw * lg.naturalHeight / lg.naturalWidth; k.drawImage(lg, 540 - lw / 2, 1165, lw, lh); teks("oleh AMPAC", 1318, 28, 600, "Figtree, sans-serif", "#D6E8E4"); } else teks("J.E.L.A.S. oleh AMPAC", 1270, 36, 600, "Figtree, sans-serif", "#D6E8E4");
     var u = c.toDataURL("image/png");
     $("#gkad").innerHTML = '<img class="kadimg" alt="Kad kongsi: ' + esc(nm) + ", " + g[0] + '" src="' + u + '"><p>' + (dalamClaude ? "Tekan lama atau klik kanan pada gambar untuk menyimpannya." : '<a class="btn" download="jelas-' + esc(nm.replace(/[^\p{L}\p{N}]+/gu, "-")) + '.png" href="' + u + '">Muat turun kad</a>') + "</p>";
     $("#gkad").scrollIntoView({ block: "nearest" });
   }
   im.onload = function () { if (document.fonts && document.fonts.ready) document.fonts.ready.then(lukis); else lukis(); };
   im.onerror = function () { toast("Kad tidak dapat dibuat dalam pelayar ini."); };
-  im.src = TETAPAN.GAMBAR ? alamatGambar(a.T[0]) : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(lampu(a.T[0], 500));
+  lg.onload = lg.onerror = function () { im.src = TETAPAN.GAMBAR ? alamatGambar(a.T[0]) : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(lampu(a.T[0], 500)); };
+  lg.src = "logo-jelas.svg";
 }
 
 /* ---------- Panel fasilitator ---------- */

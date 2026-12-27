@@ -8,6 +8,6 @@ var TETAPAN = {
   /* Tukar kepada true selepas lima gambar ada dalam folder gambar/ :
      jejak.jpg, eksplorasi.jpg, logik.jpg, aksi.jpg, sembang.jpg (segi empat sama, 1000 x 1000) */
   GAMBAR: false,
-  /* Contoh: "logo-jelas.png" (versi untuk latar gelap). Biar kosong untuk nama bertulis. */
-  LOGO: ""
+  /* Logo untuk latar gelap. Biar kosong untuk nama bertulis. */
+  LOGO: "logo-jelas.svg"
 };
