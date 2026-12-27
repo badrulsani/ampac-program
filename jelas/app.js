@@ -3,6 +3,7 @@
 "use strict";
 var A = document.getElementById("app"), KUNCI = "jelas_", MIN_KUMPULAN = 5;
 var dalamClaude = !!window.claude || /claude/.test(location.hostname);
+if (dalamClaude) TETAPAN.API = ""; // Claude menyekat hantaran ke luar
 var Q = senaraiSoalan(), kawan = null, pasukan = null;
 function $(s) { return document.querySelector(s); }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
@@ -46,6 +47,7 @@ function utama() {
   $("#mula").onsubmit = function (e) {
     e.preventDefault(); var nm = namaBersih($("#nm").value);
     if (!nm) { toast("Tulis nama panggilan anda dahulu."); $("#nm").focus(); return; }
+    if ($("#iz") && $("#iz").checked && !kodProg($("#pg").value)) { toast("Isi kod program supaya skor sampai ke program yang betul."); $("#pg").focus(); return; }
     simpan("saya", { nm: nm });
     simpan("jawab", { nm: nm, p: kodProg($("#pg").value), iz: !!($("#iz") && $("#iz").checked), j: [], m: Date.now(), b: 0 }, S);
     ambilMem = ambil("jawab", S) || { nm: nm, p: "", iz: false, j: [], m: Date.now(), b: 0 };
