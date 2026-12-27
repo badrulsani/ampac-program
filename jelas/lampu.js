@@ -11,6 +11,8 @@ var LUKIS = [
   /* Pelita */
   '<circle cx="100" cy="72" r="62" fill="#FFD65C" opacity=".2"/><circle cx="100" cy="74" r="42" fill="#FFD65C" opacity=".28"/><path d="M100 24c22 26 28 38 28 52a28 28 0 0 1-56 0c0-14 6-26 28-52z" fill="#FFD65C"/><path d="M100 54c11 13 14 20 14 27a14 14 0 0 1-28 0c0-7 3-14 14-27z" fill="#FFF9E0"/><path d="M92 100h16v16H92z" fill="#EAF4F1"/><path d="M76 114h48l10 14H66z" fill="#EAF4F1"/><path d="M58 128h84l-9 48a8 8 0 0 1-8 7H75a8 8 0 0 1-8-7z" fill="#FF6F4E"/><path d="M62 146h76" stroke="#FFF3C4" stroke-width="5"/>'
 ];
+function alamatGambar(i) { return "gambar/" + LAMPU[i].n.toLowerCase() + ".jpg"; }
 function lampu(i, z, bulat) { // satu tingkap malam
+  if (TETAPAN.GAMBAR) return '<img class="lmp" alt="" src="' + alamatGambar(i) + '" width="' + (z || 72) + '" height="' + (z || 72) + '" style="object-fit:cover;border-radius:' + (bulat === 0 ? 0 : "20%") + '">';
   return '<svg class="lmp" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="' + (z || 72) + '" height="' + (z || 72) + '" aria-hidden="true"><clipPath id="k' + (lampu.id = (lampu.id || 0) + 1) + '"><rect width="200" height="200" rx="' + (bulat === 0 ? 0 : 40) + '"/></clipPath><g clip-path="url(#k' + lampu.id + ')"><rect width="200" height="200" fill="#0E4A50"/>' + LUKIS[i] + "</g></svg>";
 }

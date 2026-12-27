@@ -69,39 +69,48 @@ var LAMPU = [
     org: { fasa: "Menyelaraskan orang", risiko: "Keputusan dibuat tetapi kefahaman tidak sama, jadi kerja bertindih dan orang terasa hati.", proses: "Selepas setiap taklimat, minta seorang ahli menerangkan semula dengan ayatnya sendiri.", peluang: "Beri ahli yang kuat dalam Sembang peranan sebagai penghubung antara dua jabatan.", norma: "Dengar semua pandangan, kemudian seorang yang dinamakan membuat keputusan." } }
 ];
 
-/* Bahagian 1: 12 situasi. Pilihan sentiasa ditulis dalam urutan J, E, L, A, S. Paparan digaul oleh app. */
+/* PRINSIP SOALAN: tiada jawapan yang nampak "paling bagus". Setiap pilihan sama munasabah (atau sama kurang manis),
+   jadi peserta terpaksa memilih. Selepas rintis, semak bahagian "Semakan soalan" dalam panel fasilitator.
+   Pilihan sentiasa ditulis dalam urutan J, E, L, A, S. Paparan digaul oleh app. */
+/* Bahagian 1: 12 situasi, pilih paling dan paling tidak. */
 var SITUASI = [
-  ["Anda diberi tugas baharu, tetapi arahannya kabur. Apa yang paling membantu anda jadi jelas?", ["Menyusun tugas itu mengikut langkah", "Memikirkan beberapa cara berbeza untuk melakukannya", "Mencari maklumat dan contoh sebenar", "Membuat satu versi kecil dan melihat hasilnya", "Berbincang dengan orang yang memberi tugas"]],
-  ["Mesyuarat sudah satu jam, tetapi belum ada keputusan. Apa yang terlintas di fikiran anda?", ["Kita perlukan urutan perbincangan yang jelas", "Mungkin ada pilihan yang kita belum nampak", "Mana maklumat yang menyokong semua ini?", "Pilih satu dan cuba dahulu", "Ada orang yang belum sempat bersuara"]],
-  ["Anda perlu belajar menggunakan sistem baharu. Bagaimana anda biasa bermula?", ["Mengikut panduan satu demi satu", "Meneroka semua fungsi untuk melihat apa yang boleh dibuat", "Memahami cara sistem itu berfungsi", "Terus menggunakannya untuk kerja sebenar", "Meminta seseorang tunjukkan sambil berbual"]],
-  ["Rancangan berubah di saat akhir. Apa tindakan pertama anda?", ["Menyusun semula jadual dan tugas", "Mencari peluang dalam perubahan itu", "Menyemak punca dan kesannya", "Menyelesaikan perkara paling mendesak", "Menghubungi semua orang yang terlibat"]],
-  ["Biasanya, orang mencari anda untuk apa?", ["Mengemaskan kerja yang berserabut", "Memberi idea bila mereka buntu", "Menyemak sama ada sesuatu itu betul", "Menggerakkan kerja yang tersangkut", "Mendengar dan merapatkan orang"]],
-  ["Anda perlu membuat keputusan besar, contohnya bertukar kerja. Apa yang anda buat?", ["Menyediakan pelan dengan tarikh", "Membayangkan beberapa masa depan yang berbeza", "Membandingkan fakta, angka dan risiko", "Mencuba secara kecil-kecilan dahulu", "Berbincang dengan orang yang dipercayai"]],
-  ["Suasana kerja mana yang paling memenatkan anda?", ["Kerja tanpa susunan dan selalu bertukar", "Kerja yang sama setiap hari tanpa ruang idea", "Keputusan dibuat tanpa alasan yang kukuh", "Banyak perbincangan tetapi tiada tindakan", "Bekerja sendirian tanpa teman berbincang"]],
-  ["Anda perlu menerangkan perkara yang susah kepada orang lain. Cara anda?", ["Menerangkan dari mula sampai akhir", "Menggunakan gambaran atau perumpamaan", "Memberi sebab, fakta dan butiran", "Menunjukkan cara dan biar dia mencuba", "Bertanya apa yang dia faham, kemudian menyesuaikan"]],
-  ["Satu projek tidak menjadi. Apa yang anda mahu buat dahulu?", ["Menyemak langkah yang terlepas", "Memikirkan pendekatan yang langsung berbeza", "Mengkaji maklumat untuk mencari punca", "Membaiki dan mencuba semula", "Mendengar pandangan semua yang terlibat"]],
-  ["Anda ada satu pagi yang lapang di tempat kerja. Apa yang paling menarik untuk anda?", ["Mengemas kini pelan dan senarai tugas", "Melakar idea baharu", "Mendalami satu topik", "Menyiapkan sesuatu yang nampak hasilnya", "Berjumpa rakan dan bertukar pandangan"]],
-  ["Bagi anda, taklimat yang baik ialah taklimat yang...", ["Tersusun dan ada tarikh", "Menunjukkan gambaran besar", "Lengkap dengan sebab dan butiran", "Ringkas dan boleh terus bermula", "Memberi ruang untuk bertanya"]],
-  ["Fikiran anda serabut dan susah untuk tidur. Apa yang paling melegakan?", ["Menulis dan menyusun semuanya", "Melihat keadaan itu dari sudut yang baharu", "Mengasingkan fakta daripada andaian", "Membuat satu perkara kecil supaya keadaan bergerak", "Meluahkannya kepada seseorang"]]
+  ["Anda dapat tugas baharu dengan arahan dua baris sahaja. Apa yang anda buat dalam 30 minit pertama?", ["Tulis senarai kerja dan susun turutannya", "Lakar dua tiga bentuk hasil yang mungkin", "Selongkar fail lama untuk faham latarnya", "Buat contoh kasar untuk ditunjukkan", "Singgah ke meja rakan untuk dengar tafsirannya"]],
+  ["Mesyuarat tersangkut antara dua pilihan. Ayat mana yang paling hampir dengan apa yang anda mahu kata?", ["\u201cKita selesaikan satu perkara dahulu.\u201d", "\u201cKalau ada pilihan ketiga?\u201d", "\u201cKita guna angka yang mana?\u201d", "\u201cCuba seminggu, kemudian kita tengok.\u201d", "\u201cApa yang merisaukan kamu berdua?\u201d"]],
+  ["Anda baru dapat telefon baharu. Apa yang paling mungkin berlaku?", ["Susun aplikasi dan folder seperti telefon lama", "Cuba ciri pelik yang belum pernah ada", "Teliti tetapan dan beza dengan model lama", "Terus guna, belajar sambil jalan", "Tanya kawan yang pakai model sama"]],
+  ["Keluarga merancang percutian. Bahagian mana yang anda paling suka pegang?", ["Jadual perjalanan dan tempahan", "Mencari tempat yang orang jarang pergi", "Membanding harga, ulasan dan jarak", "Memandu dan mengurus apa yang timbul di jalan", "Mencari titik temu antara kehendak semua orang"]],
+  ["Penerbangan anda lewat tiga jam. Apa yang anda buat?", ["Susun semula jadual selepas mendarat", "Fikirkan rancangan lain yang lebih menarik", "Cari tahu punca dan anggaran masa sebenar", "Buka komputer dan siapkan sesuatu", "Berbual dengan orang yang turut menunggu"]],
+  ["Teguran mana yang paling biasa anda dengar tentang diri anda?", ["\u201cAwak ni ikut jadual sangat.\u201d", "\u201cIdea awak bercabang-cabang.\u201d", "\u201cBanyaknya soalan awak.\u201d", "\u201cSabarlah sekejap.\u201d", "\u201cAwak fikir sangat perasaan orang.\u201d"]],
+  ["Perkara mana yang paling cepat membuat anda jengkel?", ["Tarikh yang dipersetujui tiba-tiba bertukar", "Jawapan \u201cmemang dari dulu begini\u201d", "Dakwaan besar tanpa apa-apa angka", "Mesyuarat untuk menetapkan mesyuarat", "Berita penting yang disampaikan melalui mesej sahaja"]],
+  ["Anda mahu memasak hidangan yang belum pernah dibuat. Bagaimana caranya?", ["Ikut resipi satu demi satu", "Ubah resipi dengan bahan yang menarik hati", "Fahamkan dahulu kenapa setiap teknik digunakan", "Masak terus, baiki pada cubaan kedua", "Masak bersama orang yang sudah biasa"]],
+  ["Anda diberi RM5,000 untuk pasukan anda. Ke mana wang itu pergi?", ["Mengemaskan sistem kerja yang berterabur", "Projek kecil yang belum pernah dicuba", "Kajian tentang masalah sebenar pelanggan", "Alat yang boleh terus digunakan esok", "Satu hari di luar bersama seluruh pasukan"]],
+  ["Hari kerja yang bagaimana paling memuaskan anda?", ["Semua dalam senarai sudah bertanda", "Terjumpa idea yang tidak disangka", "Akhirnya faham punca satu masalah", "Banyak perkara bergerak dalam sehari", "Ada perbualan yang merapatkan hubungan"]],
+  ["Seorang kawan mahu memulakan bisnes tetapi buntu. Apa yang anda buat dahulu?", ["Bantu susun tiga bulan pertamanya", "Lambungkan beberapa konsep luar biasa", "Tanya tentang kos, pasaran dan pesaing", "Cabar dia menjual kepada lima orang minggu ini", "Tanya kenapa bisnes itu bermakna baginya"]],
+  ["Kalau orang membuka aplikasi nota anda, apa yang paling banyak ada di situ?", ["Senarai semak dan tarikh", "Idea rawak yang belum jadi apa-apa", "Fakta, pautan dan perkara untuk disemak", "Catatan pendek untuk kerja hari ini", "Perkara yang orang lain cerita atau minta"]]
 ];
 
-/* Bahagian 2: apa yang digunakan sebulan ini. Dua soalan bagi setiap lampu. */
-var GUNA = [
-  ["Saya menyusun kerja mengikut langkah dan tarikh sebelum bermula.", "Saya menyemak kemajuan dan mengemas kini senarai tugas."],
-  ["Saya mencadangkan cara baharu walaupun cara lama masih berjalan.", "Saya memikirkan beberapa pilihan sebelum memilih satu."],
-  ["Saya mencari bukti sebelum menerima sesuatu kesimpulan.", "Saya mencari punca sebenar, bukan sekadar membaiki kesannya."],
-  ["Saya memulakan kerja walaupun belum semuanya sempurna.", "Saya menguji sesuatu secara kecil-kecilan dan belajar daripada hasilnya."],
-  ["Saya meminta pandangan orang lain sebelum memuktamadkan sesuatu.", "Saya memastikan semua yang terlibat mempunyai kefahaman yang sama."]
+/* Bahagian 2: 10 pasangan. Setiap lampu bertemu setiap lampu lain sekali. [lampu kiri, lampu kanan, ayat kiri, ayat kanan] */
+var PASANG = [
+  [0, 1, "Saya habiskan apa yang sudah dirancang", "Saya ubah rancangan kerana ada idea lain"],
+  [2, 3, "Saya semak dua kali, walaupun lambat", "Saya hantar dahulu, kemudian baiki"],
+  [4, 0, "Kerja saya berubah selepas berbual dengan orang", "Kerja saya berjalan ikut senarai sendiri"],
+  [1, 2, "Saya menambah pilihan", "Saya menapis pilihan"],
+  [3, 4, "Saya buat sendiri supaya cepat", "Saya tunggu yang lain supaya seiring"],
+  [2, 0, "Masa saya banyak untuk mengkaji", "Masa saya banyak untuk mengatur"],
+  [1, 3, "Saya banyak membayangkan cara baharu", "Saya banyak menyiapkan dengan cara yang ada"],
+  [4, 2, "Saya putuskan ikut keadaan orang, walaupun data belum cukup", "Saya putuskan ikut data, walaupun ada yang kurang senang"],
+  [0, 3, "Saya tunggu susunan siap sebelum mula", "Saya mula sebelum susunan siap"],
+  [4, 1, "Saya melayan cerita orang", "Saya melayan idea dalam kepala"]
 ];
-/* Bahagian 3: bila tertekan. Dua soalan bagi setiap lampu. */
+/* Bahagian 3: 6 situasi tertekan. Semua pilihan sengaja kurang manis. */
 var TEKAN = [
-  ["Saya sukar berganjak bila rancangan perlu diubah.", "Saya terlalu lama menyusun sampai lambat bermula."],
-  ["Saya beralih kepada idea baharu sebelum idea lama siap.", "Orang sukar mengikut apa yang saya fikirkan."],
-  ["Saya menangguh keputusan kerana rasa maklumat belum cukup.", "Teguran saya kedengaran terlalu tajam walaupun faktanya betul."],
-  ["Saya bertindak terlalu cepat sampai kerja perlu dibuat semula.", "Saya hilang sabar dengan orang yang bergerak perlahan."],
-  ["Saya sukar membuat keputusan tanpa sokongan orang lain.", "Saya mengelak perkara yang perlu ditegur demi menjaga hati."]
+  ["Tiga tugas perlu siap hari ini. Apa yang paling mungkin tersilap?", ["Terlalu lama menyusun semula senarai", "Melompat dari satu tugas ke tugas lain", "Tersangkut pada butiran satu tugas", "Hantar cepat, ada yang tertinggal", "Terganggu kerana melayan permintaan orang"]],
+  ["Cadangan anda dikritik di depan orang. Apa reaksi pertama anda?", ["Mempertahankan rancangan asal", "Terus melompat kepada cadangan lain", "Berhujah sampai suasana jadi tegang", "Memotong cakap dan ajak teruskan", "Kata setuju walaupun hati tidak"]],
+  ["Rakan lewat menghantar bahagiannya. Apa yang anda cenderung buat?", ["Menghantar peringatan berkali-kali", "Mengubah konsep supaya bahagian itu tidak perlu", "Menyenaraikan di mana silapnya", "Mengambil alih kerjanya", "Diam dan pendam rasa terkilan"]],
+  ["Keputusan penting perlu dibuat dalam sepuluh minit. Apa kelemahan anda?", ["Berpegang pada cara biasa walaupun keadaan lain", "Masih menambah pilihan di saat akhir", "Meminta masa lagi untuk menyemak", "Memilih apa yang mula-mula terlintas", "Menunggu orang lain bersuara dahulu"]],
+  ["Selepas minggu yang memenatkan, apa yang paling biasa anda kesalkan?", ["Terlalu kaku dengan jadual", "Banyak yang dimulakan, sedikit yang siap", "Terlalu lama berfikir", "Terlalu cepat bertindak", "Terlalu banyak berkata \u201cya\u201d"]],
+  ["Bila anda letih di rumah, apa yang keluarga paling perasan?", ["Mudah marah bila sesuatu tidak teratur", "Badan di rumah, fikiran di tempat lain", "Suka membetulkan perkara kecil", "Tidak boleh duduk diam", "Terasa hati bila tidak dipedulikan"]]
 ];
-var SKALA = ["Tidak pernah", "Jarang", "Kadang-kadang", "Kerap", "Hampir selalu"];
+var SKALA = ["Memang yang pertama", "Lebih kepada yang pertama", "Lebih kepada yang kedua", "Memang yang kedua"];
 
 /* Gabungan dua lampu paling terang. Kunci = dua nombor lampu, kecil dahulu. */
 var GABUNG = {
