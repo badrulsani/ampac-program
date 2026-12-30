@@ -524,9 +524,9 @@ const NEXT={
  x:['Salin prompt dan tampal di Claude.','Cari label SALIN dan tekan butang salin pada blok itu.','Ubah sikit supaya bunyi macam anda sendiri.']};
 const step4=()=>{const t=topicOf(S),pt=PARTS[S.out],k=pt?S.part:S.out;return `<section class="sec">${H('Prompt anda dah siap')}<p class="lead">${esc(OUTS[S.out].n)}: ${esc(t.q)}</p>
  ${pt?chips('part','Bahagian prompt',pt,S.part):''}
+ ${pt&&S.part==='edit'?`<div class="two">${inp('name','Nama panggilan (pilihan)','Contoh: Kak Ina')}${inp('role','Jawatan (pilihan)','Contoh: Krew mySalam')}</div>${inp('spell','Ejaan khas dalam subtitle (pilihan)','Contoh: jika dengar "Kak Ena", tulis "Kak Ina"',160)}`:''}
  <div class="row"><button class="btn" data-act="copy">Salin prompt</button><a class="btn navy" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Buka Claude</a></div>
  <div class="note"><b>Apa perlu buat</b><ol class="steps">${(NEXT[k]||NEXT.x).map(x=>`<li>${x}</li>`).join('')}</ol></div>
- ${pt&&S.part==='edit'?`<div class="two">${inp('name','Nama panggilan (pilihan)','Contoh: Kak Ina')}${inp('role','Jawatan (pilihan)','Contoh: Krew mySalam')}</div>${inp('spell','Ejaan khas dalam subtitle (pilihan)','Contoh: jika dengar "Kak Ena", tulis "Kak Ina"',160)}`:''}
  <details><summary>Lihat prompt penuh</summary><div><pre id="prompt" tabindex="0">${esc(buildPrompt(S))}</pre></div></details>
  <button class="btn alt" data-act="new">Buat content baharu</button></section>`};
 
