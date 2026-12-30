@@ -25,12 +25,22 @@ const ECG='M0 23H92L104 12L116 36L130 4L144 42L154 23H';
 
 /* ===== LAGU ===== */
 const WAVE=[65,80,85,78,77,77,75,71,91,91,90,81,97,85,85,73,80,82,88,88,87,93,69,80,88,90,83,81,89,97,91,90,91,96,92,90,73,86,86,97,85,97,89,81,85,93,90,97,92,98,100,96,93,62,28,15];
-const LEN=111,song=new Audio();song.preload='none';let started=false;
+const LEN=111,song=new Audio();song.preload='auto';let started=false;
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-/* Lagu dibenam di hujung fail; ditukar jadi Blob hanya bila ditekan */
-function loadSong(){if(song.src)return true;const e=document.getElementById('lagu');if(!e){toast('Lagu masih dimuatkan. Cuba sekejap lagi.');return false}
- const b=atob(e.textContent.trim()),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);song.src=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}));e.remove();return true;}
-async function toggleSong(){if(!song.paused)return song.pause();if(!loadSong())return;try{await song.play();started=true;if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Lagu mySalam',artist:CONFIG.name})}catch(e){toast('Lagu tidak dapat dimainkan pada telefon ini.')}paintSong();}
+/* Lagu dibenam di hujung fail. want = pengguna mahu lagu dimainkan, tries = cubaan pulih */
+let b64='',want=false,tries=0,lastT=0,stuck=0;
+function loadSong(){if(b64)return true;const e=document.getElementById('lagu');if(!e){toast('Lagu masih dimuatkan. Cuba sekejap lagi.');return false}
+ const x=e.textContent.trim();if(x.length!==SONGLEN){toast(document.readyState==='complete'?'Fail app di server tidak lengkap. Muat naik semula index.html.':'Lagu masih dimuatkan. Cuba sekejap lagi.');return false}
+ b64=x;e.remove();setSrc(0);return true;}
+/* Selang-seli dua cara muat kerana ada telefon yang tersekat pada salah satu */
+function setSrc(n){const old=song.src;if(n%2)song.src='data:audio/mpeg;base64,'+b64;else{const b=atob(b64),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);song.src=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}))}if(old.startsWith('blob:'))URL.revokeObjectURL(old);}
+function recover(){if(!want)return;if(++tries>4){want=false;song.pause();return toast('Lagu terhenti. Tekan main sekali lagi.')}
+ const t=lastT;stuck=0;setSrc(tries);song.addEventListener('loadedmetadata',()=>{song.currentTime=t},{once:true});song.play().catch(()=>{});}
+setInterval(()=>{if(!want||song.paused||song.seeking&&stuck<1){stuck=0;return}const t=song.currentTime;if(Math.abs(t-lastT)>.05){lastT=t;stuck=0}else if(++stuck>=3)recover()},1000);
+song.addEventListener('error',()=>{if(b64&&want)recover()});
+/* Telefon menjeda lagu bila tukar app atau skrin terkunci; sambung bila kembali */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&want&&song.paused)song.play().catch(()=>{want=false;paintSong()})});
+async function toggleSong(){if(!song.paused){want=false;return song.pause()}if(!loadSong())return;want=true;tries=0;stuck=0;try{await song.play();started=true;if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Lagu mySalam',artist:CONFIG.name})}catch(e){if(e.name!=='AbortError'){want=false;toast('Lagu tidak dapat dimainkan. Tekan sekali lagi.')}}paintSong();}
 const ICO={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.6"/><rect x="14" y="4" width="5" height="16" rx="1.6"/></svg>'};
 /* Warna gelombang mengikut gradient logo: biru, merah, jingga, kuning */
 const HUE=[[0,45,54,143],[.5,203,33,40],[.78,245,138,31],[1,255,203,5]],hue=t=>{const i=Math.max(1,HUE.findIndex(x=>x[0]>=t)),a=HUE[i-1],b=HUE[i],k=(t-a[0])/(b[0]-a[0]);return `rgb(${[1,2,3].map(j=>Math.round(a[j]+(b[j]-a[j])*k)).join(',')})`};
@@ -40,7 +50,7 @@ function paintSong(){const on=!song.paused,t=song.currentTime||0,d=isFinite(song
  $('.mini').hidden=!started||document.body.classList.contains('home');
  const p=$('.player');if(!p)return;p.classList.toggle('on',on);p.querySelector('.ptime').textContent=mmss(t)+' / '+mmss(d);const s=$('#seek');s.value=t;s.setAttribute('aria-valuetext',mmss(t)+' daripada '+mmss(d));
  const n=t/d*WAVE.length;p.querySelectorAll('.bars i').forEach((x,i)=>x.classList.toggle('p',i<n));}
-['play','pause','timeupdate','loadedmetadata'].forEach(e=>song.addEventListener(e,paintSong));song.addEventListener('ended',()=>{song.currentTime=0;paintSong()});
+['play','pause','timeupdate','loadedmetadata'].forEach(e=>song.addEventListener(e,paintSong));song.addEventListener('ended',()=>{want=false;lastT=0;song.currentTime=0;paintSong()});
 const hero=()=>`<section class="hero"><svg class="river" viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true">${['M-20 330C90 250 150 420 250 330S360 180 430 250','M-20 120C80 190 180 40 280 130S380 260 430 190'].map((d,i)=>`<path d="${d}"/><path class="run ${i?'b':''}" pathLength="1200" d="${d}"/>`).join('')}</svg><div class="wrap">${mark('mh',1)}<h1>Pilih topik.<span>Terus jadi content.</span></h1><p>Bantu rakyat faham mySalam dan lebih bijak urus duit.</p>${player()}</div></section>`;
 const rail=()=>`<ol class="rail">${['Topik','Hasil','Gaya','Prompt'].map((n,i)=>{const k=i+1,can=k===1||k===2&&okTopic()&&S.seg!=='join'||k>2&&okTopic()&&S.out;return `<li class="${S.step===k?'on':k<S.step?'done':''}"><button data-step="${k}" ${can?'':'disabled'} aria-label="Langkah ${k}: ${n}" ${S.step===k?'aria-current="step"':''}>${k}</button>${n}</li>`}).join('')}</ol>`;
 const H=t=>`<h2 tabindex="-1">${t}</h2>`;
@@ -144,7 +154,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   case'fix':return copy(fixPrompt(S.check,checkText(S.check,S.kind)),'Prompt pembetulan disalin.');
   case'reset':if(!sure){sure=1;b.textContent='Pasti? Tekan sekali lagi';setTimeout(()=>{sure=0;b.textContent='Padam data saya'},4000);return}try{localStorage.removeItem(CONFIG.key)}catch(_){}S=fresh();checked=false;render(1);toast('Semua data dipadam.');
  }});
-document.addEventListener('input',e=>{if(e.target.id==='seek'){if(loadSong()){const v=+e.target.value;if(song.readyState)song.currentTime=v;else{song.addEventListener('loadedmetadata',()=>{song.currentTime=v},{once:true});song.load()}}return}const k=e.target.dataset.k;if(!k)return;S[k]=e.target.value;save();
+document.addEventListener('input',e=>{if(e.target.id==='seek'){if(loadSong()){const v=+e.target.value;lastT=v;if(song.readyState)song.currentTime=v;else{song.addEventListener('loadedmetadata',()=>{song.currentTime=v},{once:true});song.load()}}return}const k=e.target.dataset.k;if(!k)return;S[k]=e.target.value;save();
  if(k===own()&&$('[data-act=own]'))$('[data-act=own]').disabled=S[k].trim().length<=5;
  if(k==='post')$('[data-act=forge]').disabled=S.post.trim().length<10;
  if(k==='check'){$('[data-act=check]').disabled=!S.check.trim();checked=false;$('#hasil')?.remove()}
