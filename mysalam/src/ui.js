@@ -1,7 +1,7 @@
 /* ===== ANTARA MUKA ===== */
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const fresh=()=>({tab:'bina',step:1,seg:'',cat:'salah',topic:'',ownMy:'',ownFl:'',out:'',part:'skrip',first:'ya',aud:AUD[5],tone:TONE[0],lang:LANG[0],cta:'',dur:'30',name:'',place:'',story:'',post:'',plat:PLAT[0],link:'auto',comment:'',script:'',check:'',kind:'threads'});
+const fresh=()=>({tab:'bina',step:1,seg:'',cat:'salah',topic:'',ownMy:'',ownFl:'',out:'',part:'skrip',first:'ya',aud:AUD[5],tone:TONE[0],lang:LANG[0],cta:'',dur:'30',name:'',place:'',role:'',spell:'jika dengar "my salam", tulis "mySalam"',story:'',post:'',plat:PLAT[0],link:'auto',comment:'',script:'',check:'',kind:'threads'});
 let S=fresh(),checked=false;
 try{const x=JSON.parse(localStorage.getItem(CONFIG.key)||'null');if(x&&typeof x==='object')for(const k in S)if(typeof x[k]==='string'||k==='step'&&x[k]>=1&&x[k]<=4)S[k]=x[k]}catch(e){}
 const own=()=>S.seg==='fl'?'ownFl':'ownMy';
@@ -13,7 +13,7 @@ let tt;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on')
 async function copy(text,msg){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){const a=document.createElement('textarea');a.value=text;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,text.length);try{ok=document.execCommand('copy')}catch(_){}a.remove()}toast(ok?msg||'Prompt disalin. Tampal di Claude.':'Tidak dapat salin. Tekan lama pada teks untuk salin.');}
 
 const sel=(k,l,o,v)=>`<div><label for="${k}">${l}</label><select id="${k}" data-k="${k}">${o.map(x=>`<option ${(v||S[k])===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
-const inp=(k,l,ph)=>`<div><label for="${k}">${l}</label><input id="${k}" data-k="${k}" value="${esc(S[k])}" placeholder="${esc(ph)}" maxlength="60" autocomplete="off"></div>`;
+const inp=(k,l,ph,n=60)=>`<div><label for="${k}">${l}</label><input id="${k}" data-k="${k}" value="${esc(S[k])}" placeholder="${esc(ph)}" maxlength="${n}" autocomplete="off"></div>`;
 const area=(k,l,ph,h)=>`<div><label for="${k}">${l}</label><textarea id="${k}" data-k="${k}" placeholder="${esc(ph)}" maxlength="6000">${esc(S[k])}</textarea>${h?`<p class="hint">${h}</p>`:''}</div>`;
 const chips=(a,l,o,v)=>`<div class="chips" role="group" aria-label="${l}">${o.map(([k,n])=>`<button class="chip" data-${a}="${k}" aria-pressed="${v===k}">${n}</button>`).join('')}</div>`;
 const pick=(t,i)=>`<button class="pick" style="--i:${i}" data-topic="${t.id}" aria-pressed="${S.topic===t.id}"><b>${esc(t.q)}</b><small>${esc(t.p)}</small></button>`;
@@ -74,7 +74,7 @@ const step3=()=>{if(S.seg==='join')return stepJoin();const t=topicOf(S),vid=['ta
  ${vid?stage():''}
  ${S.out==='balas'?area('comment','Komen yang nak dibalas','Tampal komen di sini','Buang nama dan maklumat peribadi orang itu dahulu.'):''}
  ${S.out==='pek'?area('script','Skrip atau isi video anda','Tampal skrip video yang dah siap','Pilihan. Jika kosong, AI guna topik yang dipilih.'):''}
- ${vid?`<div><span class="lb">Panjang video</span>${chips('dur','Panjang video dalam saat',['20','30','45','60'].map(d=>[d,d+' saat']),S.dur)}</div><div><span class="lb">Pertama kali guna Claude untuk buat video?</span>${chips('first','Pertama kali guna Claude',[['ya','Ya, pertama kali'],['tidak','Dah pernah']],S.first)}<p class="hint">${S.first==='ya'?'Prompt akan suruh Claude pasang HyperFrames, FFmpeg dan Whisper dahulu.':'Claude akan semak dan guna alat yang sudah dipasang.'}</p></div>`:''}
+ ${vid?`<div><span class="lb">Panjang video</span>${chips('dur','Panjang video dalam saat',['20','30','45','60'].map(d=>[d,d+' saat']),S.dur)}</div><div><span class="lb">Pertama kali guna Claude untuk buat video?</span>${chips('first','Pertama kali guna Claude',[['ya','Ya, pertama kali'],['tidak','Dah pernah']],S.first)}<p class="hint">${S.first==='ya'?'Prompt akan suruh Claude pasang HyperFrames, FFmpeg dan Whisper dahulu.':S.out==='talking'?'Prompt terus kepada kerja edit, tanpa arahan pemasangan.':'Claude akan semak dan guna alat yang sudah dipasang.'}</p></div>`:''}
  <div class="two">${sel('aud','Bercakap dengan siapa?',AUD)}${sel('tone','Nada',TONE)}${sel('cta','Penutup',CTA[S.seg],ctaOf(S))}${sel('lang','Bahasa',LANG)}</div>
  <details ${t.real||S.story||S.name?'open':''}><summary>Tambah diri anda (pilihan)</summary><div class="two">${inp('name','Nama panggilan','Contoh: Kak Ina')}${inp('place','Lokasi','Contoh: Hospital Kuantan')}</div><div>${area('story','Pengalaman sebenar anda',S.seg==='fl'?'Contoh: Dulu gaji saya selalu habis hari ke-15':'Contoh: Ada anak yang tak tahu ibunya layak claim','Cerita yang benar sahaja. Tanpa nama atau butiran yang boleh mengenal pasti orang.')}</div></details>
  <button class="btn" data-act="forge">Jana prompt</button></section>`};
@@ -90,7 +90,7 @@ const step4=()=>{const t=topicOf(S),pt=PARTS[S.out],k=pt?S.part:S.out;return `<s
  ${pt?chips('part','Bahagian prompt',pt,S.part):''}
  <div class="row"><button class="btn" data-act="copy">Salin prompt</button><a class="btn navy" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Buka Claude</a></div>
  <div class="note"><b>Apa perlu buat</b><ol class="steps">${(NEXT[k]||NEXT.x).map(x=>`<li>${x}</li>`).join('')}</ol></div>
- ${pt&&S.part==='edit'?area('script','Skrip yang anda rakam (pilihan)','Tampal skrip supaya ejaan subtitle lebih tepat'):''}
+ ${pt&&S.part==='edit'?`<div class="two">${inp('name','Nama panggilan (pilihan)','Contoh: Kak Ina')}${inp('role','Jawatan (pilihan)','Contoh: Krew mySalam')}</div>${inp('spell','Ejaan khas dalam subtitle (pilihan)','Contoh: jika dengar "Kak Ena", tulis "Kak Ina"',160)}`:''}
  <details><summary>Lihat prompt penuh</summary><div><pre id="prompt" tabindex="0">${esc(buildPrompt(S))}</pre></div></details>
  <button class="btn alt" data-act="new">Buat content baharu</button></section>`};
 
@@ -142,5 +142,5 @@ document.addEventListener('input',e=>{if(e.target.id==='seek'){if(loadSong()){co
  if(k===own()&&$('[data-act=own]'))$('[data-act=own]').disabled=S[k].trim().length<=5;
  if(k==='post')$('[data-act=forge]').disabled=S.post.trim().length<10;
  if(k==='check'){$('[data-act=check]').disabled=!S.check.trim();checked=false;$('#hasil')?.remove()}
- if(k==='script'&&$('#prompt'))$('#prompt').textContent=buildPrompt(S)});
+ if($('#prompt'))$('#prompt').textContent=buildPrompt(S)});
 $('#asof').textContent=CONFIG.checked;render();
