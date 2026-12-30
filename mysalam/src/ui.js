@@ -1,93 +1,119 @@
 /* ===== ANTARA MUKA ===== */
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fresh=()=>({tab:'bina',step:1,cat:'salah',topic:'',own:'',out:'',aud:AUD[0],tone:TONE[0],lang:LANG[0],cta:CTA[0],dur:'30',name:'',place:'',story:'',comment:'',script:'',check:'',kind:'threads',checked:false,q:'',start:'',per:5,plan:[]});
-let S=fresh(),canSave=true;try{const x=JSON.parse(localStorage.getItem(CONFIG.key)||'null');if(x&&typeof x==='object')S={...S,...x,checked:false};if(S.topic&&S.topic!=='own'&&!TOPICS.some(t=>t.id===S.topic))S.topic='';if(S.out&&!OUTS[S.out])S.out='';if(!Array.isArray(S.plan))S.plan=[];S.plan=S.plan.filter(p=>TOPICS.some(t=>t.id===p.t)&&OUTS[p.o]);}catch(e){canSave=false}
-const save=()=>{try{localStorage.setItem(CONFIG.key,JSON.stringify(S))}catch(e){canSave=false}};
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fresh=()=>({tab:'bina',step:1,seg:'',cat:'salah',topic:'',ownMy:'',ownFl:'',out:'',part:'skrip',first:'ya',aud:AUD[5],tone:TONE[0],lang:LANG[0],cta:'',dur:'30',name:'',place:'',story:'',comment:'',script:'',check:'',kind:'threads'});
+let S=fresh(),checked=false;
+try{const x=JSON.parse(localStorage.getItem(CONFIG.key)||'null');if(x&&typeof x==='object')for(const k in S)if(typeof x[k]==='string'||k==='step'&&x[k]>=1&&x[k]<=4)S[k]=x[k]}catch(e){}
+const own=()=>S.seg==='fl'?'ownFl':'ownMy';
+const okTopic=()=>!!CTA[S.seg]&&(S.topic==='own'?S[own()].trim().length>5:!!topicOf(S));
+if(!okTopic()){S.step=1;S.topic=''}if(!OUTS[S.out]){S.out='';S.step=Math.min(S.step,2)}if(!['bina','semak'].includes(S.tab))S.tab='bina';
+const save=()=>{try{localStorage.setItem(CONFIG.key,JSON.stringify(S))}catch(e){}};
 let tt;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)};
 async function copy(text,msg){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){const a=document.createElement('textarea');a.value=text;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();a.setSelectionRange(0,text.length);try{ok=document.execCommand('copy')}catch(_){}a.remove()}toast(ok?msg||'Prompt disalin. Tampal di Claude.':'Tidak dapat salin. Tekan lama pada teks untuk salin.');}
-const okTopic=()=>S.topic&&(S.topic!=='own'||S.own.trim().length>5);
-const sel=(k,l,o)=>`<div><label for="${k}">${l}</label><select id="${k}" data-k="${k}">${o.map(x=>`<option ${S[k]===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
-const inp=(k,l,ph,h)=>`<div><label for="${k}">${l}</label><input id="${k}" data-k="${k}" value="${esc(S[k])}" placeholder="${esc(ph)}" maxlength="80" autocomplete="off">${h?`<p class="hint">${h}</p>`:''}</div>`;
+
+const sel=(k,l,o,v)=>`<div><label for="${k}">${l}</label><select id="${k}" data-k="${k}">${o.map(x=>`<option ${(v||S[k])===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
+const inp=(k,l,ph)=>`<div><label for="${k}">${l}</label><input id="${k}" data-k="${k}" value="${esc(S[k])}" placeholder="${esc(ph)}" maxlength="60" autocomplete="off"></div>`;
 const area=(k,l,ph,h)=>`<div><label for="${k}">${l}</label><textarea id="${k}" data-k="${k}" placeholder="${esc(ph)}" maxlength="6000">${esc(S[k])}</textarea>${h?`<p class="hint">${h}</p>`:''}</div>`;
-const link=k=>`<a href="${src(k)}" target="_blank" rel="noopener noreferrer">Lihat sumber rasmi ↗</a>`;
-const rail=()=>`<ol class="thread">${['Soalan','Hasil','Gaya','Prompt'].map((n,i)=>{const k=i+1,can=k===1||(k===2&&okTopic())||(k>2&&okTopic()&&S.out);return `<li class="${S.step===k?'on':k<S.step?'done':''}"><button data-step="${k}" ${can?'':'disabled'} aria-label="Langkah ${k}: ${n}" ${S.step===k?'aria-current="step"':''}>${k}</button>${n}</li>`}).join('')}</ol>`;
-const pick=(a,v,on,ic,b,sm)=>`<button class="pick" data-${a}="${v}" aria-pressed="${on}">${ic?`<span class="ic" aria-hidden="true">${ic}</span>`:''}<span><b>${esc(b)}</b>${sm?`<small>${esc(sm)}</small>`:''}</span></button>`;
-const foot=()=>`<footer class="foot"><p>Fakta disemak pada ${CONFIG.checked} di ${CONFIG.site}. ${CONFIG.yearNote}</p><p>BENANG ialah alat latihan oleh AMPAC, bukan laman rasmi mySalam. Semua content perlu disemak oleh manusia sebelum disiarkan.</p><p>Apa yang anda taip kekal dalam telefon ini sehingga anda tampal sendiri ke aplikasi lain.</p></footer>`;
+const chips=(a,l,o,v)=>`<div class="chips" role="group" aria-label="${l}">${o.map(([k,n])=>`<button class="chip" data-${a}="${k}" aria-pressed="${v===k}">${n}</button>`).join('')}</div>`;
+const pick=(t,i)=>`<button class="pick" style="--i:${i}" data-topic="${t.id}" aria-pressed="${S.topic===t.id}"><b>${esc(t.q)}</b><small>${esc(t.p)}</small></button>`;
 
-function vBina(){
- let h=S.step===1?`<section class="hero"><div><h1>Rakyat tanya.<br><em>Kita jawab.</em></h1><p>Pilih satu soalan dari booth. BENANG tukar jadi arahan AI yang dikunci dengan fakta rasmi.</p></div><img src="${CHIBI}" alt="Ilustrasi Abg Badr" width="170" height="170"></section>`:'';
- h+=rail();
- if(S.step===1){h+=`<section class="sec"><h2>Soalan apa anda nak jawab?</h2><div class="chips" role="group" aria-label="Kategori">${[...CATS,['own','Soalan sendiri']].map(([k,n])=>`<button class="chip" data-cat="${k}" aria-pressed="${S.cat===k}">${n}</button>`).join('')}</div>`;
-  h+=S.cat==='own'?area('own','Tulis soalan yang anda dengar di booth','Contoh: Mak saya baru keluar wad semalam, macam mana nak claim?','Jangan tulis nama, nombor kad pengenalan atau butiran pesakit.')+`<button class="btn" data-act="own" ${S.own.trim().length>5?'':'disabled'}>Guna soalan ini</button>`:`<div class="list">${TOPICS.filter(t=>t.c===S.cat).map(t=>pick('topic',t.id,S.topic===t.id,'',t.q,t.p)).join('')}</div>`;
-  h+='</section>';}
- if(S.step===2)h+=`<section class="sec"><h2>Nak jadikan apa?</h2><p class="lead">${esc(topicOf(S).q)}</p><div class="list">${Object.entries(OUTS).map(([k,o])=>pick('out',k,S.out===k,o.i,o.n,o.d)).join('')}</div></section>`;
- if(S.step===3){const t=topicOf(S),vid=['talking','motion'].includes(S.out);h+=`<section class="sec"><h2>Bagi bunyi macam anda</h2><p class="lead">Boleh terus ke prompt, atau ubah dahulu.</p>
-  ${S.out==='balas'?area('comment','Komen yang nak dibalas','Tampal komen di sini','Buang nama dan maklumat peribadi orang itu dahulu.'):''}
-  ${S.out==='pek'?area('script','Skrip atau isi video anda','Tampal skrip video yang dah siap','Pilihan. Jika kosong, AI guna soalan yang dipilih.'):''}
-  ${vid?`<div><span class="lb">Panjang video (saat)</span><div class="chips" role="group" aria-label="Panjang video">${['20','30','45','60'].map(d=>`<button class="chip" data-dur="${d}" aria-pressed="${S.dur===d}">${d}</button>`).join('')}</div></div>`:''}
-  <div class="two">${sel('aud','Bercakap dengan siapa?',AUD)}${sel('tone','Nada',TONE)}${sel('cta','Penutup',CTA)}${sel('lang','Bahasa',LANG)}</div>
-  <details ${t.real||S.story?'open':''}><summary>Tambah diri anda (pilihan)</summary><div class="two">${inp('name','Nama panggilan','Contoh: Kak Ina')}${inp('place','Lokasi booth','Contoh: Kuantan')}</div><div>${area('story','Pengalaman sebenar anda','Contoh: Semalam ada anak yang tak tahu ibunya layak claim','Cerita yang benar sahaja. Tanpa nama, umur, penyakit atau nombor wad.')}</div></details>
-  <button class="btn" data-step="4">Jana prompt</button></section>`;}
- if(S.step===4){const t=topicOf(S),p=buildPrompt(S);h+=`<section class="sec"><h2>Prompt anda dah siap</h2><p class="lead">${esc(OUTS[S.out].n)}: ${esc(t.q)}</p>
-  <div class="row"><button class="btn" data-act="copy">Salin prompt</button><a class="btn navy" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Buka Claude</a></div>
-  <div class="lock"><h3>🔒 ${t.f.length} fakta dikunci dalam prompt ini</h3><ol>${t.f.map(k=>`<li>${esc(FACTS[k].t)}</li>`).join('')}</ol></div>
-  <div class="note"><b>Lepas ini</b><ol class="steps"><li>Salin prompt dan tampal di Claude.</li>${S.out==='motion'?'<li>Semak teks dalam storyboard. Jika betul, jawab "OK bina".</li>':''}<li>Salin hasilnya dan bawa balik ke sini.</li><li>Tekan butang di bawah sebelum pos.</li></ol></div>
-  <button class="btn alt" data-act="tosemak">Semak hasil AI</button>
-  <details><summary>Lihat prompt penuh</summary><div><pre id="prompt" tabindex="0">${esc(p)}</pre></div></details>
-  <button class="btn alt" data-act="new">Buat content baharu</button></section>`;}
- return h+foot();}
+/* Logo sebenar didedahkan oleh satu garisan, seperti ditulis dengan pen */
+const LINE='M430 335C468 292 474 246 474 216C474 90 380 21 247 21C110 21 21 110 21 216C21 290 60 346 134 346C180 346 215 322 240 308L340 248C358 238 358 214 340 203L212 130C190 118 162 126 162 156L162 300C162 370 195 418 250 418C290 418 315 405 335 407C360 412 395 445 420 444C430 440 425 425 408 388';
+const mark=(id,full)=>`<svg ${full?'class="hlogo" viewBox="0 0 1000 384" role="img" aria-label="mySalam Creator Hub"':'viewBox="0 0 411 384" aria-hidden="true"'}><defs><mask id="${id}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="440" height="420"><g transform="scale(.8278)"><circle class="dt" cx="430" cy="335" r="36" fill="#fff"/><path class="dl" pathLength="1" d="${LINE}"/><rect class="pl" x="184" y="152" width="134" height="148" fill="#fff"/></g></mask>${full?`<clipPath id="c1"><rect x="455" y="-5" width="550" height="116"/></clipPath><clipPath id="c2"><rect x="455" y="111" width="550" height="140"/></clipPath><clipPath id="c3"><rect x="455" y="251" width="550" height="140"/></clipPath>`:''}<clipPath id="${id}c"><rect width="411" height="384"/></clipPath></defs><g mask="url(#${id})"><image href="${LOGO}" width="1000" height="384" clip-path="url(#${id}c)"/></g>${full?[1,2,3].map(i=>`<g class="w w${i}"><image href="${LOGO}" width="1000" height="384" clip-path="url(#c${i})"/></g>`).join(''):''}</svg>`;
+const ECG='M0 23H92L104 12L116 36L130 4L144 42L154 23H';
 
-function vSemak(){let h=`<section class="sec"><h2>Semak sebelum pos</h2><p class="lead">Tampal hasil AI. BENANG cari angka salah, janji melampau, pautan palsu dan data peribadi.</p>
- <div class="chips" role="group" aria-label="Jenis teks">${[['threads','Threads'],['lain','Skrip atau kapsyen']].map(([k,n])=>`<button class="chip" data-kind="${k}" aria-pressed="${S.kind===k}">${n}</button>`).join('')}</div>
- ${area('check','Teks untuk disemak','Tampal posting, skrip atau teks storyboard di sini')}
- <button class="btn" data-act="check" ${S.check.trim()?'':'disabled'}>Semak sekarang</button></section>`;
- if(S.checked){const F=checkText(S.check,S.kind),m=F.filter(x=>x.lv==='m').length,k=F.length-m;
-  const v=m?['m',`Jangan pos lagi. ${m} perkara perlu dibetulkan.`,'Betulkan semua yang merah, kemudian semak semula.']:k?['k',`${k} perkara perlu dilihat semula.`,'Baca satu persatu. Betulkan jika perlu.']:['h','Tiada isu dikesan.','Semakan automatik tidak menangkap semua perkara. Minta Fact Checker baca sebelum pos.'];
-  h+=`<section class="sec" id="hasil" tabindex="-1"><div class="verdict ${v[0]}"><h3>${v[1]}</h3><p>${v[2]}</p></div>${F.map(x=>`<div class="find ${x.lv}"><span class="tag">${x.lv==='m'?'Betulkan':'Semak'}</span><q>${esc(x.m)}</q><p>${esc(x.why)}</p>${x.f?link(x.f):''}</div>`).join('')}
-  ${F.length?'<button class="btn navy" data-act="fix">Salin prompt pembetulan</button>':''}</section>`;}
- return h+foot();}
+const SAY=[...TOPICS.filter(t=>t.c==='salah').slice(0,4).flatMap((t,i)=>[t.q,FL[i*2].q])];
+let si=0;setInterval(()=>{const e=$('.say');if(!e||calm()||document.hidden)return;si=(si+1)%SAY.length;e.innerHTML=`<span>${esc(SAY[si])}</span>`},3200);
+const hero=()=>`<section class="hero"><svg class="river" viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true">${['M-20 330C90 250 150 420 250 330S360 180 430 250','M-20 120C80 190 180 40 280 130S380 260 430 190'].map((d,i)=>`<path d="${d}"/><path class="run ${i?'b':''}" pathLength="1200" d="${d}"/>`).join('')}</svg><div class="wrap">${mark('mh',1)}<div class="hrow"><div><h1>Pilih topik.<span>Terus jadi content.</span></h1><p>Bantu rakyat faham mySalam dan lebih bijak urus duit.</p></div><div class="hchibi"><div class="say" aria-hidden="true"><span>${esc(SAY[si])}</span></div><img src="${CHIBI}" alt="Ilustrasi Abg Badr" width="186" height="186"></div></div></div></section>`;
+const rail=()=>`<ol class="rail">${['Topik','Hasil','Gaya','Prompt'].map((n,i)=>{const k=i+1,can=k===1||k===2&&okTopic()||k>2&&okTopic()&&S.out;return `<li class="${S.step===k?'on':k<S.step?'done':''}"><button data-step="${k}" ${can?'':'disabled'} aria-label="Langkah ${k}: ${n}" ${S.step===k?'aria-current="step"':''}>${k}</button>${n}</li>`}).join('')}</ol>`;
+const H=t=>`<h2 tabindex="-1">${t}</h2>`;
 
-function vFakta(){const g=[...new Set(Object.values(FACTS).map(f=>f.g))],q=S.q.trim().toLowerCase();let n=0;
- const body=g.map(x=>{const r=Object.entries(FACTS).filter(([,f])=>f.g===x&&(!q||(f.t+' '+f.g).toLowerCase().includes(q)));n+=r.length;return r.length?`<h3 class="grp">${x}</h3>${r.map(([k,f])=>`<div class="fact">${f.y?`<span class="yr">Khusus tahun kelayakan ${CONFIG.year}</span>`:''}<p>${esc(f.t)}</p>${link(k)}</div>`).join('')}`:''}).join('');
- return `<section class="sec"><h2>Bank Fakta</h2><p class="lead">Ini sahaja fakta yang AI dibenarkan guna.</p><div class="note y"><b>Belum disahkan untuk 2027</b>${CONFIG.yearNote}</div>
- <div><label for="q">Cari fakta</label><input id="q" data-k="q" type="search" value="${esc(S.q)}" placeholder="Contoh: discaj, akaun, kanser"></div><div class="list" id="facts">${body||'<p class="note">Tiada fakta dijumpai. Jangan teka. Tanya talian '+CONFIG.hotline+'.</p>'}</div></section>${foot()}`;}
+function step1(){
+ const seg=(k,n,d,p)=>`<button class="seg" data-seg="${k}" aria-pressed="${S.seg===k}"><svg viewBox="0 0 64 64" aria-hidden="true">${p.map(x=>`<path pathLength="1" d="${x}"/>`).join('')}</svg><b>${n}</b><small>${d}</small></button>`;
+ let h=`<section class="sec">${H('Nak buat content tentang apa?')}<div class="segs">${seg('my','mySalam','Manfaat, tuntutan, salah faham dan kisah krew',['M32 54C10 40 6 27 9 18C13 7 27 7 32 18C37 7 51 7 55 18C58 27 54 40 32 54Z','M14 31H24L28 23L34 39L38 31H50'])}${seg('fl','Financial Literacy','Bajet, hutang, scam dan dana kecemasan',['M8 52H56','M14 52V38H22V52M28 52V28H36V52M42 52V16H50V52','M10 26L24 16L34 20L52 6M44 6H52V14'])}</div></section>`;
+ if(!S.seg)return h;
+ const o=own(),form=`${area(o,S.seg==='fl'?'Tulis topik financial literacy anda':'Tulis soalan yang anda dengar di booth',S.seg==='fl'?'Contoh: Macam mana nak berhenti beli barang masa stress?':'Contoh: Mak saya baru keluar wad semalam, macam mana nak claim?','Jangan tulis nama, nombor kad pengenalan atau butiran peribadi sesiapa.')}<button class="btn" data-act="own" ${S[o].trim().length>5?'':'disabled'}>Guna topik ini</button>`;
+ h+=`<section class="sec" id="topik">`;
+ if(S.seg==='my')h+=`<h3>Pilih topik mySalam</h3>${chips('cat','Kategori mySalam',CATS,S.cat)}${S.cat==='own'?form:`<div class="list">${TOPICS.filter(t=>t.c===S.cat).map(pick).join('')}</div>`}`;
+ else h+=`<h3>Pilih topik financial literacy</h3>${chips('flown','Cara pilih topik',[['','10 cadangan'],['own','Tulis sendiri']],S.cat==='own'?'own':'')}${S.cat==='own'?form:`<div class="list">${FL.map(pick).join('')}</div>`}`;
+ return h+'</section>';}
 
-const fmt=d=>{const [y,m,a]=d.split('-').map(Number),x=new Date(y,m-1,a);return ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'][x.getDay()]+', '+a+' '+['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'][m-1]};
-const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-function vPelan(){const done=S.plan.filter(p=>p.x).length;let h=`<section class="sec"><h2>Pelan 30 hari</h2><p class="lead">Supaya semangat hari ini tak habis di Genting.</p>
- <div class="two"><div><label for="start">Mula pada</label><input type="date" id="start" data-k="start" value="${esc(S.start||today())}"></div><div><span class="lb">Berapa kali seminggu?</span><div class="chips" role="group" aria-label="Kekerapan">${[3,5,7].map(n=>`<button class="chip" data-per="${n}" aria-pressed="${S.per===n}">${n} kali</button>`).join('')}</div></div></div>
- <button class="btn ${S.plan.length?'alt':''}" data-act="plan">${S.plan.length?'Bina semula pelan':'Bina pelan saya'}</button></section>`;
- if(S.plan.length)h+=`<section class="sec"><h3>${done} daripada ${S.plan.length} siap</h3><div class="bar" role="progressbar" aria-label="Kemajuan pelan" aria-valuemin="0" aria-valuemax="${S.plan.length}" aria-valuenow="${done}"><i style="width:${done/S.plan.length*100}%"></i></div>
- <div class="list">${S.plan.map((p,i)=>{const t=TOPICS.find(x=>x.id===p.t);return `<div class="day ${p.x?'x':''}"><label><input type="checkbox" data-done="${i}" ${p.x?'checked':''} aria-label="Tanda siap: ${esc(t.q)}"></label><button data-go="${i}"><small>${fmt(p.d)} · ${esc(OUTS[p.o].n)}</small><b>${esc(t.q)}</b></button></div>`}).join('')}</div>
- <button class="btn navy" data-act="cplan">Salin pelan</button></section>`;
- return h+`<section class="sec"><button class="btn alt" data-act="reset">Padam semua data saya</button></section>`+foot();}
+const PV={
+ threads:'<i class="ln" style="left:22%;top:34px;width:56%"></i><i class="ln" style="left:22%;top:52px;width:46%;animation-delay:.25s"></i><i class="ln" style="left:22%;top:70px;width:30%;animation-delay:.5s"></i>',
+ bersiri:'<i class="vl" style="left:26%;top:26px;height:62px"></i>'+[20,48,76].map((y,i)=>`<i class="nod" style="left:calc(26% - 6px);top:${y}px"></i><i class="ln" style="left:40%;top:${y+4}px;width:${[42,32,38][i]}%;animation-delay:${i*.35}s"></i>`).join(''),
+ balas:'<i class="bb" style="left:16%;top:22px;width:46%;height:26px;border-bottom-left-radius:3px"></i><i class="bb" style="right:16%;top:60px;width:52%;height:30px;border-bottom-right-radius:3px;background:var(--ice);animation-delay:.6s"></i>',
+ talking:'<span class="ph"><i style="width:24px;height:24px;border-radius:50%;left:17px;top:18px"></i><i style="width:46px;height:46px;border-radius:50%;left:6px;top:46px"></i><i class="cap" style="left:7px;width:13px;bottom:14px;box-shadow:0 0 0 2px #1a3182"></i><i class="cap" style="left:23px;width:13px;bottom:14px;animation-delay:-1s;box-shadow:0 0 0 2px #1a3182"></i><i class="cap" style="left:39px;width:13px;bottom:14px;animation-delay:-.5s;box-shadow:0 0 0 2px #1a3182"></i></span>',
+ motion:'<span class="ph"><i class="ln" style="left:9px;top:14px;width:38px;animation-duration:2.8s"></i><i class="ln" style="left:9px;top:26px;width:25px;background:var(--ice);animation-duration:2.8s"></i><i class="bar" style="left:10px;height:20px"></i><i class="bar" style="left:24px;height:32px;animation-delay:.15s"></i><i class="bar" style="left:38px;height:46px;background:var(--ice);animation-delay:.3s"></i></span>',
+ pek:'<span class="fan">'+[['FB','#2f5be0','14px','-7deg'],['IG','#4a69c9','0px','0deg'],['TT','#132a78','-14px','7deg']].map(([n,c,x,r],i)=>`<span class="ph" style="--c:${c};--x:${['-22px','0px','22px'][i]};--r:${r}">${n}</span>`).join('')+'</span>'};
+const step2=()=>`<section class="sec">${H('Nak jadikan apa?')}<p class="lead">${esc(topicOf(S).q)}</p>${['Threads','Video','Pek'].map(g=>`<h3>${{Threads:'Threads',Video:'Video AI',Pek:'Satu video, tiga platform'}[g]}</h3><div class="outs ${g==='Threads'?'t':''}">${Object.entries(OUTS).filter(([,o])=>o.g===g).map(([k,o])=>`<button class="out ${k==='pek'?'wide':''}" data-out="${k}" aria-pressed="${S.out===k}"><span class="pv" aria-hidden="true">${PV[k]}</span><span><b>${o.n}</b><small>${o.d}</small></span></button>`).join('')}</div>`).join('')}</section>`;
 
-function render(top){$('#main').innerHTML={bina:vBina,semak:vSemak,fakta:vFakta,pelan:vPelan}[S.tab]();document.querySelectorAll('.tabs button').forEach(b=>b.dataset.tab===S.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));save();if(top)scrollTo(0,0);}
+const stage=()=>{const q=topicOf(S).q,w=q.split(/\s+/).slice(0,14),long=[...w].sort((a,b)=>b.length-a.length)[0],t=S.out==='talking';return `<div class="stage"><div class="scr" aria-hidden="true"><div class="kin ${t||q.length>42||long.length>10?'s':''}">${w.map((x,i)=>`<span class="${x===long?'hi':''}" style="--i:${i}">${esc(x)}</span>`).join(' ')}</div>${t?`<img src="${CHIBI}" alt="">`:'<svg viewBox="0 0 150 84"><path pathLength="1" d="M0 60C30 60 34 20 60 34S90 78 112 40S140 10 150 14"/></svg>'}<i class="tl"></i></div><div><b>Bayangkan babak pertama</b><p class="hint">Contoh rasa sahaja. Video sebenar dibina oleh Claude.</p><button class="chip" data-act="replay" style="margin-top:12px">Main semula</button></div></div>`};
+const step3=()=>{const t=topicOf(S),vid=['talking','motion'].includes(S.out);return `<section class="sec">${H('Bagi bunyi macam anda')}<p class="lead">${esc(OUTS[S.out].n)}: ${esc(t.q)}</p>
+ ${vid?stage():''}
+ ${S.out==='balas'?area('comment','Komen yang nak dibalas','Tampal komen di sini','Buang nama dan maklumat peribadi orang itu dahulu.'):''}
+ ${S.out==='pek'?area('script','Skrip atau isi video anda','Tampal skrip video yang dah siap','Pilihan. Jika kosong, AI guna topik yang dipilih.'):''}
+ ${vid?`<div><span class="lb">Panjang video</span>${chips('dur','Panjang video dalam saat',['20','30','45','60'].map(d=>[d,d+' saat']),S.dur)}</div><div><span class="lb">Pertama kali guna Claude untuk buat video?</span>${chips('first','Pertama kali guna Claude',[['ya','Ya, pertama kali'],['tidak','Dah pernah']],S.first)}<p class="hint">${S.first==='ya'?'Prompt akan suruh Claude pasang HyperFrames, FFmpeg dan Whisper dahulu.':'Claude akan semak dan guna alat yang sudah dipasang.'}</p></div>`:''}
+ <div class="two">${sel('aud','Bercakap dengan siapa?',AUD)}${sel('tone','Nada',TONE)}${sel('cta','Penutup',CTA[S.seg],ctaOf(S))}${sel('lang','Bahasa',LANG)}</div>
+ <details ${t.real||S.story||S.name?'open':''}><summary>Tambah diri anda (pilihan)</summary><div class="two">${inp('name','Nama panggilan','Contoh: Kak Ina')}${inp('place','Lokasi','Contoh: Hospital Kuantan')}</div><div>${area('story','Pengalaman sebenar anda',S.seg==='fl'?'Contoh: Dulu gaji saya selalu habis hari ke-15':'Contoh: Ada anak yang tak tahu ibunya layak claim','Cerita yang benar sahaja. Tanpa nama atau butiran yang boleh mengenal pasti orang.')}</div></details>
+ <button class="btn" data-act="forge">Jana prompt</button></section>`};
+
+const NEXT={
+ skrip:['Salin prompt dan tampal di Claude.','Pilih skrip yang anda suka, kemudian rakam secara menegak di tempat yang terang dan senyap.','Dah rakam? Tekan "2. Edit jadi video" di atas.'],
+ edit:['Buka chat baru di Claude dan lampirkan video rakaman anda.','Salin prompt ini dan tampal dalam chat yang sama.','Tunggu sampai Claude beri fail MP4, kemudian tonton sampai habis.'],
+ motion:['Salin prompt dan tampal di Claude.','Semak teks dalam storyboard. Jika betul, jawab "OK bina".','Tunggu sampai Claude beri fail MP4, kemudian tonton sampai habis.'],
+ pek:['Salin prompt dan tampal di Claude.','Salin setiap set ke platform masing-masing.','Letak teks kulit pada video sebelum siar.'],
+ x:['Salin prompt dan tampal di Claude.','Pilih versi yang paling kena dengan suara anda.','Ubah sikit supaya bunyi macam anda sendiri.']};
+const step4=()=>{const t=topicOf(S),pt=PARTS[S.out],k=pt?S.part:S.out;return `<section class="sec">${H('Prompt anda dah siap')}<p class="lead">${esc(OUTS[S.out].n)}: ${esc(t.q)}</p>
+ ${pt?chips('part','Bahagian prompt',pt,S.part):''}
+ <div class="row"><button class="btn" data-act="copy">Salin prompt</button><a class="btn navy" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Buka Claude</a></div>
+ <div class="note"><b>Apa perlu buat</b><ol class="steps">${(NEXT[k]||NEXT.x).map(x=>`<li>${x}</li>`).join('')}</ol></div>
+ ${pt&&S.part==='edit'?area('script','Skrip yang anda rakam (pilihan)','Tampal skrip supaya ejaan subtitle lebih tepat'):''}
+ <details><summary>Lihat prompt penuh</summary><div><pre id="prompt" tabindex="0">${esc(buildPrompt(S))}</pre></div></details>
+ <button class="btn alt" data-act="new">Buat content baharu</button></section>`};
+
+function semak(){let h=`<section class="sec">${H('Semak sebelum pos')}<p class="lead">Tampal hasil AI untuk cari angka salah, janji melampau, pautan palsu dan data peribadi.</p>${chips('kind','Jenis teks',[['threads','Threads'],['lain','Skrip atau kapsyen']],S.kind)}${area('check','Teks untuk disemak','Tampal posting, skrip atau kapsyen di sini')}<button class="btn" data-act="check" ${S.check.trim()?'':'disabled'}>Semak sekarang</button></section>`;
+ if(checked){const F=checkText(S.check,S.kind),m=F.filter(x=>x.lv==='m').length,k=F.length-m,v=m?['m',`Jangan pos lagi. ${m} perkara perlu dibetulkan.`,'Betulkan semua yang merah, kemudian semak semula.']:k?['k',`${k} perkara perlu dilihat semula.`,'Baca satu persatu. Betulkan jika perlu.']:['h','Tiada isu dikesan.','Semakan ini tidak menangkap semua perkara. Minta seorang lagi baca sebelum pos.'];
+  h+=`<section class="sec" id="hasil" tabindex="-1"><div class="verdict ${v[0]}"><svg viewBox="0 0 320 46" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="${m?'M0 23H60L72 6L88 42L100 10L116 40L128 4L144 38L156 23H320':ECG+'320'}"/></svg><h3>${v[1]}</h3><p>${v[2]}</p></div>${F.map(x=>`<div class="find ${x.lv}"><span class="tag">${x.lv==='m'?'Betulkan':'Semak'}</span><q>${esc(x.m)}</q><p>${esc(x.why)}</p>${x.f?`<a href="${src(x.f)}" target="_blank" rel="noopener noreferrer">Lihat sumber rasmi ↗</a>`:''}</div>`).join('')}${F.length?'<button class="btn navy" data-act="fix">Salin prompt pembetulan</button>':''}</section>`;}
+ return h;}
+
+function render(top){const b=S.tab==='bina',home=b&&S.step===1;document.body.classList.toggle('home',home);
+ $('#main').innerHTML=(home?hero():'')+`<div class="wrap">${b?rail()+[step1,step2,step3,step4][S.step-1]():semak()}</div>`;
+ document.querySelectorAll('.tabs button').forEach(x=>x.dataset.tab===S.tab?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));$('.again').hidden=!b;save();
+ if(top){scrollTo(0,0);if(!home)$('h2')?.focus({preventScroll:true})}}
+/* Lukis semula tanpa hilang kedudukan skrin dan fokus */
+function redraw(q){const y=scrollY;render();scrollTo(0,y);if(q)$(q)?.focus({preventScroll:true})}
+function go(o){Object.assign(S,o);render(1)}
+
+let fl0,ft;
+function forge(){const t=topicOf(S),n=t.f.length,L=['Topik dimasukkan',S.seg==='fl'?(n?'Statistik dan sumber dikunci':'Pagar financial literacy dipasang'):`${n} fakta rasmi dikunci`,'Gaya anda ditambah',S.out==='talking'?'Dua prompt video disusun':'Prompt disusun'];
+ fl0=document.activeElement;S.part='skrip';if(calm())return done();
+ $('#forge').hidden=false;$('#forge').className='';$('.fin').innerHTML=mark('mf')+`<ol role="status">${L.map((x,i)=>`<li style="--i:${i}">${x}</li>`).join('')}</ol>`;ft=setTimeout(done,2150);}
+function done(){clearTimeout(ft);go({step:4});const f=$('#forge');if(f.hidden)return;f.classList.add('out');setTimeout(()=>{f.hidden=true;$('.fin').innerHTML=''},360)}
+$('#forge').addEventListener('click',()=>{if(!$('#forge').classList.contains('out'))done()});
+document.addEventListener('keydown',e=>{const f=$('#forge');if(!f.hidden&&!f.classList.contains('out')&&['Escape','Enter',' '].includes(e.key)){e.preventDefault();done()}});
+
 let sure=0;
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
- if(d.tab){S.tab=d.tab;return render(1)}
- if(d.step){S.step=+d.step;return render(1)}
- if(d.cat){S.cat=d.cat;return render()}
- if(d.topic){S.topic=d.topic;S.step=2;return render(1)}
- if(d.out){S.out=d.out;S.step=3;return render(1)}
- if(d.dur){S.dur=d.dur;return render()}
- if(d.kind){S.kind=d.kind;return render()}
- if(d.per){S.per=+d.per;return render()}
- if(d.go){const p=S.plan[+d.go];Object.assign(S,{tab:'bina',topic:p.t,cat:TOPICS.find(t=>t.id===p.t).c,out:p.o,step:3});return render(1)}
+ if(d.tab)return go({tab:d.tab});
+ if(d.step)return go({step:+d.step});
+ if(d.seg){if(d.seg!==S.seg){S.topic='';S.cta='';S.story='';S.cat=d.seg==='my'?'salah':''}S.seg=d.seg;redraw(`[data-seg=${d.seg}]`);$('#topik').scrollIntoView({behavior:calm()?'auto':'smooth'});return}
+ if(d.cat){S.cat=d.cat;return redraw(`[data-cat=${d.cat}]`)}
+ if(d.flown!==undefined){S.cat=d.flown;return redraw(`[data-flown="${d.flown}"]`)}
+ if(d.topic)return go({topic:d.topic,step:2});
+ if(d.out)return go({out:d.out,step:3,part:'skrip'});
+ for(const k of ['dur','first','kind','part'])if(d[k]){S[k]=d[k];return redraw(`[data-${k}="${d[k]}"]`)}
  switch(d.act){
-  case'own':S.topic='own';S.step=2;return render(1);
+  case'own':return go({topic:'own',step:2});
+  case'forge':return forge();
+  case'replay':{const s=$('.scr');s.replaceWith(s.cloneNode(true));return}
   case'copy':return copy(buildPrompt(S));
-  case'tosemak':S.tab='semak';S.check='';S.checked=false;S.kind=['threads','bersiri','balas'].includes(S.out)?'threads':'lain';return render(1);
-  case'new':Object.assign(S,{step:1,topic:'',own:'',out:'',comment:'',script:'',story:''});return render(1);
-  case'check':S.checked=true;render();$('#hasil').scrollIntoView();$('#hasil').focus({preventScroll:true});return;
+  case'new':return go({tab:'bina',step:1,seg:'',topic:'',cat:'salah',ownMy:'',ownFl:'',out:'',cta:'',comment:'',script:'',story:''});
+  case'check':checked=true;render();$('#hasil').scrollIntoView();$('#hasil').focus({preventScroll:true});return;
   case'fix':return copy(fixPrompt(S.check,checkText(S.check,S.kind)),'Prompt pembetulan disalin.');
-  case'plan':if(S.plan.some(p=>p.x)&&sure!=='plan'){sure='plan';b.textContent='Kemajuan akan hilang. Tekan sekali lagi.';return}sure=0;S.start=S.start||today();S.plan=makePlan(S.start,S.per);return render();
-  case'cplan':return copy('PELAN CONTENT 30 HARI\n'+S.plan.map(p=>`${fmt(p.d)}: ${TOPICS.find(t=>t.id===p.t).q} (${OUTS[p.o].n})`).join('\n'),'Pelan disalin.');
-  case'reset':if(sure!=='reset'){sure='reset';b.textContent='Pasti? Tekan sekali lagi untuk padam.';return}sure=0;try{localStorage.removeItem(CONFIG.key)}catch(_){}S=fresh();render(1);toast('Semua data dipadam.');
+  case'reset':if(!sure){sure=1;b.textContent='Pasti? Tekan sekali lagi';setTimeout(()=>{sure=0;b.textContent='Padam data saya'},4000);return}try{localStorage.removeItem(CONFIG.key)}catch(_){}S=fresh();checked=false;render(1);toast('Semua data dipadam.');
  }});
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S[k]=e.target.value;save();
- if(k==='own')$('[data-act=own]').disabled=S.own.trim().length<=5;
- if(k==='check'){$('[data-act=check]').disabled=!S.check.trim();S.checked=false;$('#hasil')?.remove()}
- if(k==='q'){const t=document.createElement('div');t.innerHTML=vFakta();$('#facts').innerHTML=t.querySelector('#facts').innerHTML}});
-document.addEventListener('change',e=>{const i=e.target.dataset.done;if(i===undefined)return;S.plan[+i].x=e.target.checked;const y=scrollY;render();scrollTo(0,y);document.querySelector(`[data-done="${i}"]`)?.focus({preventScroll:true})});
-render();
+ if(k===own()&&$('[data-act=own]'))$('[data-act=own]').disabled=S[k].trim().length<=5;
+ if(k==='check'){$('[data-act=check]').disabled=!S.check.trim();checked=false;$('#hasil')?.remove()}
+ if(k==='script'&&$('#prompt'))$('#prompt').textContent=buildPrompt(S)});
+$('#asof').textContent=CONFIG.checked;render();

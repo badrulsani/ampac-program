@@ -2,8 +2,10 @@
 import base64, pathlib
 d = pathlib.Path(__file__).parent; s = d / 'src'
 r = lambda n: (s / n).read_text(encoding='utf8')
-img = lambda n: 'data:image/webp;base64,' + base64.b64encode((s / n).read_bytes()).decode()
+uri = lambda n, m: f'data:{m};base64,' + base64.b64encode((s / n).read_bytes()).decode()
+fonts = ''.join(f"@font-face{{font-family:Poppins;font-weight:{w};font-display:swap;src:url({uri(f'poppins-latin-{w}-normal.woff2', 'font/woff2')}) format('woff2')}}\n" for w in (400, 500, 600, 700))
 h = r('page.html')
-for a, b in [('/*CSS*/', r('style.css')), ('/*DATA*/', '\n' + r('data.js')), ('/*ENGINE*/', r('engine.js')), ('/*UI*/', r('ui.js')), ('{{AMPAC}}', img('ampac.webp')), ('{{CHIBI}}', img('chibi.webp'))]:
+for a, b in [('/*CSS*/', r('style.css')), ('{{FONTS}}', fonts), ('/*DATA*/', '\n' + r('data.js')), ('/*ENGINE*/', r('engine.js')), ('/*UI*/', r('ui.js')),
+             ('{{LOGO}}', uri('logo.webp', 'image/webp')), ('{{CHIBI}}', uri('chibi.webp', 'image/webp')), ('{{ICON}}', uri('appicon.png', 'image/png'))]:
     h = h.replace(a, b)
 (d / 'index.html').write_text(h, encoding='utf8'); print('index.html', len(h) // 1024, 'KB')
