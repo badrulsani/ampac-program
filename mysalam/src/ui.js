@@ -1,11 +1,12 @@
 /* ===== ANTARA MUKA ===== */
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const fresh=()=>({tab:'bina',step:1,seg:'',cat:'salah',topic:'',ownMy:'',ownFl:'',out:'',part:'skrip',first:'ya',aud:AUD[5],tone:TONE[0],lang:LANG[0],cta:'',dur:'30',name:'',place:'',story:'',comment:'',script:'',check:'',kind:'threads'});
+const fresh=()=>({tab:'bina',step:1,seg:'',cat:'salah',topic:'',ownMy:'',ownFl:'',out:'',part:'skrip',first:'ya',aud:AUD[5],tone:TONE[0],lang:LANG[0],cta:'',dur:'30',name:'',place:'',story:'',post:'',plat:PLAT[0],link:'auto',comment:'',script:'',check:'',kind:'threads'});
 let S=fresh(),checked=false;
 try{const x=JSON.parse(localStorage.getItem(CONFIG.key)||'null');if(x&&typeof x==='object')for(const k in S)if(typeof x[k]==='string'||k==='step'&&x[k]>=1&&x[k]<=4)S[k]=x[k]}catch(e){}
 const own=()=>S.seg==='fl'?'ownFl':'ownMy';
-const okTopic=()=>!!CTA[S.seg]&&(S.topic==='own'?S[own()].trim().length>5:!!topicOf(S));
+const okTopic=()=>S.seg==='join'||!!CTA[S.seg]&&(S.topic==='own'?S[own()].trim().length>5:!!topicOf(S));
+if(S.seg==='join')S.out='join';else if(S.out==='join')S.out='';
 if(!okTopic()){S.step=1;S.topic=''}if(!OUTS[S.out]){S.out='';S.step=Math.min(S.step,2)}if(!['bina','semak'].includes(S.tab))S.tab='bina';
 const save=()=>{try{localStorage.setItem(CONFIG.key,JSON.stringify(S))}catch(e){}};
 let tt;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)};
@@ -23,15 +24,16 @@ const mark=(id,full)=>`<svg ${full?'class="hlogo" viewBox="0 0 1000 384" role="i
 const ECG='M0 23H92L104 12L116 36L130 4L144 42L154 23H';
 
 const SAY=[...TOPICS.filter(t=>t.c==='salah').slice(0,4).flatMap((t,i)=>[t.q,FL[i*2].q])];
-let si=0;setInterval(()=>{const e=$('.say');if(!e||calm()||document.hidden)return;si=(si+1)%SAY.length;e.innerHTML=`<span>${esc(SAY[si])}</span>`},3200);
-const hero=()=>`<section class="hero"><svg class="river" viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true">${['M-20 330C90 250 150 420 250 330S360 180 430 250','M-20 120C80 190 180 40 280 130S380 260 430 190'].map((d,i)=>`<path d="${d}"/><path class="run ${i?'b':''}" pathLength="1200" d="${d}"/>`).join('')}</svg><div class="wrap">${mark('mh',1)}<div class="hrow"><div><h1>Pilih topik.<span>Terus jadi content.</span></h1><p>Bantu rakyat faham mySalam dan lebih bijak urus duit.</p></div><div class="hchibi"><div class="say" aria-hidden="true"><span>${esc(SAY[si])}</span></div><img src="${CHIBI}" alt="Ilustrasi Abg Badr" width="186" height="186"></div></div></div></section>`;
-const rail=()=>`<ol class="rail">${['Topik','Hasil','Gaya','Prompt'].map((n,i)=>{const k=i+1,can=k===1||k===2&&okTopic()||k>2&&okTopic()&&S.out;return `<li class="${S.step===k?'on':k<S.step?'done':''}"><button data-step="${k}" ${can?'':'disabled'} aria-label="Langkah ${k}: ${n}" ${S.step===k?'aria-current="step"':''}>${k}</button>${n}</li>`}).join('')}</ol>`;
+let si=0;setInterval(()=>{const e=$('.say');if(!e||calm()||document.hidden)return;si=(si+1)%SAY.length;e.innerHTML=`<span>${esc(SAY[si])}</span>`;$('.outp').innerHTML=pills()},3200);
+const pills=()=>['Threads','Video','FB','IG','TikTok'].map((x,i)=>`<i style="--i:${i}">${x}</i>`).join('');
+const hero=()=>`<section class="hero"><svg class="river" viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true">${['M-20 330C90 250 150 420 250 330S360 180 430 250','M-20 120C80 190 180 40 280 130S380 260 430 190'].map((d,i)=>`<path d="${d}"/><path class="run ${i?'b':''}" pathLength="1200" d="${d}"/>`).join('')}</svg><div class="wrap">${mark('mh',1)}<h1>Pilih topik.<span>Terus jadi content.</span></h1><p>Bantu rakyat faham mySalam dan lebih bijak urus duit.</p><div class="talk" aria-hidden="true"><div class="say"><span>${esc(SAY[si])}</span></div><div class="outp">${pills()}</div></div></div></section>`;
+const rail=()=>`<ol class="rail">${['Topik','Hasil','Gaya','Prompt'].map((n,i)=>{const k=i+1,can=k===1||k===2&&okTopic()&&S.seg!=='join'||k>2&&okTopic()&&S.out;return `<li class="${S.step===k?'on':k<S.step?'done':''}"><button data-step="${k}" ${can?'':'disabled'} aria-label="Langkah ${k}: ${n}" ${S.step===k?'aria-current="step"':''}>${k}</button>${n}</li>`}).join('')}</ol>`;
 const H=t=>`<h2 tabindex="-1">${t}</h2>`;
 
 function step1(){
  const seg=(k,n,d,p)=>`<button class="seg" data-seg="${k}" aria-pressed="${S.seg===k}"><svg viewBox="0 0 64 64" aria-hidden="true">${p.map(x=>`<path pathLength="1" d="${x}"/>`).join('')}</svg><b>${n}</b><small>${d}</small></button>`;
- let h=`<section class="sec">${H('Nak buat content tentang apa?')}<div class="segs">${seg('my','mySalam','Manfaat, tuntutan, salah faham dan kisah krew',['M32 54C10 40 6 27 9 18C13 7 27 7 32 18C37 7 51 7 55 18C58 27 54 40 32 54Z','M14 31H24L28 23L34 39L38 31H50'])}${seg('fl','Financial Literacy','Bajet, hutang, scam dan dana kecemasan',['M8 52H56','M14 52V38H22V52M28 52V28H36V52M42 52V16H50V52','M10 26L24 16L34 20L52 6M44 6H52V14'])}</div></section>`;
- if(!S.seg)return h;
+ let h=`<section class="sec">${H('Nak buat content tentang apa?')}<div class="segs">${seg('my','mySalam','Manfaat, tuntutan, salah faham dan kisah krew',['M32 54C10 40 6 27 9 18C13 7 27 7 32 18C37 7 51 7 55 18C58 27 54 40 32 54Z','M14 31H24L28 23L34 39L38 31H50'])}${seg('fl','Financial Literacy','Bajet, hutang, scam dan dana kecemasan',['M8 52H56','M14 52V38H22V52M28 52V28H36V52M42 52V16H50V52','M10 26L24 16L34 20L52 6M44 6H52V14'])}</div><button class="join" data-act="join"><span class="jb" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Join Conversation</b><small>Komen pada post orang lain dengan cara yang real</small></span></button></section>`;
+ if(!CTA[S.seg])return h;
  const o=own(),form=`${area(o,S.seg==='fl'?'Tulis topik financial literacy anda':'Tulis soalan yang anda dengar di booth',S.seg==='fl'?'Contoh: Macam mana nak berhenti beli barang masa stress?':'Contoh: Mak saya baru keluar wad semalam, macam mana nak claim?','Jangan tulis nama, nombor kad pengenalan atau butiran peribadi sesiapa.')}<button class="btn" data-act="own" ${S[o].trim().length>5?'':'disabled'}>Guna topik ini</button>`;
  h+=`<section class="sec" id="topik">`;
  if(S.seg==='my')h+=`<h3>Pilih topik mySalam</h3>${chips('cat','Kategori mySalam',CATS,S.cat)}${S.cat==='own'?form:`<div class="list">${TOPICS.filter(t=>t.c===S.cat).map(pick).join('')}</div>`}`;
@@ -47,8 +49,15 @@ const PV={
  pek:'<span class="fan">'+[['FB','#2f5be0','14px','-7deg'],['IG','#4a69c9','0px','0deg'],['TT','#132a78','-14px','7deg']].map(([n,c,x,r],i)=>`<span class="ph" style="--c:${c};--x:${['-22px','0px','22px'][i]};--r:${r}">${n}</span>`).join('')+'</span>'};
 const step2=()=>`<section class="sec">${H('Nak jadikan apa?')}<p class="lead">${esc(topicOf(S).q)}</p>${['Threads','Video','Pek'].map(g=>`<h3>${{Threads:'Threads',Video:'Video AI',Pek:'Satu video, tiga platform'}[g]}</h3><div class="outs ${g==='Threads'?'t':''}">${Object.entries(OUTS).filter(([,o])=>o.g===g).map(([k,o])=>`<button class="out ${k==='pek'?'wide':''}" data-out="${k}" aria-pressed="${S.out===k}"><span class="pv" aria-hidden="true">${PV[k]}</span><span><b>${o.n}</b><small>${o.d}</small></span></button>`).join('')}</div>`).join('')}</section>`;
 
-const stage=()=>{const q=topicOf(S).q,w=q.split(/\s+/).slice(0,14),long=[...w].sort((a,b)=>b.length-a.length)[0],t=S.out==='talking';return `<div class="stage"><div class="scr" aria-hidden="true"><div class="kin ${t||q.length>42||long.length>10?'s':''}">${w.map((x,i)=>`<span class="${x===long?'hi':''}" style="--i:${i}">${esc(x)}</span>`).join(' ')}</div>${t?`<img src="${CHIBI}" alt="">`:'<svg viewBox="0 0 150 84"><path pathLength="1" d="M0 60C30 60 34 20 60 34S90 78 112 40S140 10 150 14"/></svg>'}<i class="tl"></i></div><div><b>Bayangkan babak pertama</b><p class="hint">Contoh rasa sahaja. Video sebenar dibina oleh Claude.</p><button class="chip" data-act="replay" style="margin-top:12px">Main semula</button></div></div>`};
-const step3=()=>{const t=topicOf(S),vid=['talking','motion'].includes(S.out);return `<section class="sec">${H('Bagi bunyi macam anda')}<p class="lead">${esc(OUTS[S.out].n)}: ${esc(t.q)}</p>
+const stage=()=>{const q=topicOf(S).q,w=q.split(/\s+/).slice(0,14),long=[...w].sort((a,b)=>b.length-a.length)[0],t=S.out==='talking';return `<div class="stage"><div class="scr" aria-hidden="true"><div class="kin ${t||q.length>42||long.length>10?'s':''}">${w.map((x,i)=>`<span class="${x===long?'hi':''}" style="--i:${i}">${esc(x)}</span>`).join(' ')}</div>${t?'<svg class="man" viewBox="0 0 150 130"><circle cx="75" cy="38" r="27"/><path d="M18 130C18 92 42 76 75 76S132 92 132 130Z"/></svg><span class="wave">'+'<i></i>'.repeat(9)+'</span>':'<svg viewBox="0 0 150 84"><path pathLength="1" d="M0 60C30 60 34 20 60 34S90 78 112 40S140 10 150 14"/></svg>'}<i class="tl"></i></div><div><b>Bayangkan babak pertama</b><p class="hint">Contoh rasa sahaja. Video sebenar dibina oleh Claude.</p><button class="chip" data-act="replay" style="margin-top:12px">Main semula</button></div></div>`};
+const stepJoin=()=>`<section class="sec">${H('Join Conversation')}<p class="lead">Nampak post yang menarik? Tampal di sini dan dapatkan 4 komen yang bunyi macam anda.</p>
+ ${area('post','Post orang lain','Tampal ayat daripada post itu di sini','Buang nama dan maklumat peribadi. Jika post itu gambar atau video, terangkan isinya dalam satu dua ayat.')}
+ <div><span class="lb">Post ini di mana?</span>${chips('plat','Platform',PLAT.map(x=>[x,x]),S.plat)}</div>
+ <div><span class="lb">Nak kaitkan dengan apa?</span>${chips('link','Kaitan',LINKS,S.link)}<p class="hint">${{auto:'AI kaitkan hanya jika sesuai. Jika tidak, ia beri komen biasa.',my:'Kaitan dibuat secara halus dan guna fakta rasmi sahaja.',fl:'Kaitan dibuat secara halus, tanpa mengajar.',none:'Tiada kaitan. Sekadar berbual dan bina hubungan.'}[S.link]||''}</p></div>
+ <div class="two">${sel('tone','Nada',TONE)}${sel('lang','Bahasa',LANG)}</div>
+ ${area('story','Pengalaman atau pendapat anda (pilihan)','Contoh: Saya pun pernah jaga mak di wad','Inilah yang buat komen paling real. Tulis yang benar sahaja.')}
+ <button class="btn" data-act="forge" ${S.post.trim().length>9?'':'disabled'}>Jana prompt</button></section>`;
+const step3=()=>{if(S.seg==='join')return stepJoin();const t=topicOf(S),vid=['talking','motion'].includes(S.out);return `<section class="sec">${H('Bagi bunyi macam anda')}<p class="lead">${esc(OUTS[S.out].n)}: ${esc(t.q)}</p>
  ${vid?stage():''}
  ${S.out==='balas'?area('comment','Komen yang nak dibalas','Tampal komen di sini','Buang nama dan maklumat peribadi orang itu dahulu.'):''}
  ${S.out==='pek'?area('script','Skrip atau isi video anda','Tampal skrip video yang dah siap','Pilihan. Jika kosong, AI guna topik yang dipilih.'):''}
@@ -58,11 +67,12 @@ const step3=()=>{const t=topicOf(S),vid=['talking','motion'].includes(S.out);ret
  <button class="btn" data-act="forge">Jana prompt</button></section>`};
 
 const NEXT={
- skrip:['Salin prompt dan tampal di Claude.','Pilih skrip yang anda suka, kemudian rakam secara menegak di tempat yang terang dan senyap.','Dah rakam? Tekan "2. Edit jadi video" di atas.'],
+ skrip:['Salin prompt dan tampal di Claude.','Salin blok "Skrip penuh", kemudian rakam secara menegak di tempat yang terang dan senyap.','Dah rakam? Tekan "2. Edit jadi video" di atas.'],
  edit:['Buka chat baru di Claude dan lampirkan video rakaman anda.','Salin prompt ini dan tampal dalam chat yang sama.','Tunggu sampai Claude beri fail MP4, kemudian tonton sampai habis.'],
  motion:['Salin prompt dan tampal di Claude.','Semak teks dalam storyboard. Jika betul, jawab "OK bina".','Tunggu sampai Claude beri fail MP4, kemudian tonton sampai habis.'],
- pek:['Salin prompt dan tampal di Claude.','Salin setiap set ke platform masing-masing.','Letak teks kulit pada video sebelum siar.'],
- x:['Salin prompt dan tampal di Claude.','Pilih versi yang paling kena dengan suara anda.','Ubah sikit supaya bunyi macam anda sendiri.']};
+ pek:['Salin prompt dan tampal di Claude.','Setiap teks ada blok sendiri. Tekan butang salin pada blok yang anda perlukan.','Letak teks kulit pada video sebelum siar.'],
+ join:['Salin prompt dan tampal di Claude.','Salin satu komen yang paling kena, kemudian ubah sikit ikut cara anda.','Jangan guna komen yang sama di banyak post.'],
+ x:['Salin prompt dan tampal di Claude.','Cari label SALIN dan tekan butang salin pada blok itu.','Ubah sikit supaya bunyi macam anda sendiri.']};
 const step4=()=>{const t=topicOf(S),pt=PARTS[S.out],k=pt?S.part:S.out;return `<section class="sec">${H('Prompt anda dah siap')}<p class="lead">${esc(OUTS[S.out].n)}: ${esc(t.q)}</p>
  ${pt?chips('part','Bahagian prompt',pt,S.part):''}
  <div class="row"><button class="btn" data-act="copy">Salin prompt</button><a class="btn navy" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Buka Claude</a></div>
@@ -85,7 +95,7 @@ function redraw(q){const y=scrollY;render();scrollTo(0,y);if(q)$(q)?.focus({prev
 function go(o){Object.assign(S,o);render(1)}
 
 let fl0,ft;
-function forge(){const t=topicOf(S),n=t.f.length,L=['Topik dimasukkan',S.seg==='fl'?(n?'Statistik dan sumber dikunci':'Pagar financial literacy dipasang'):`${n} fakta rasmi dikunci`,'Gaya anda ditambah',S.out==='talking'?'Dua prompt video disusun':'Prompt disusun'];
+function forge(){const t=topicOf(S),n=t.f.length,L=S.seg==='join'?['Post dimasukkan',n?`${n} fakta rasmi disediakan`:'Had fakta dipasang','Suara anda ditambah','4 gaya komen disusun']:['Topik dimasukkan',S.seg==='fl'?(n?'Statistik dan sumber dikunci':'Pagar financial literacy dipasang'):`${n} fakta rasmi dikunci`,'Gaya anda ditambah',S.out==='talking'?'Dua prompt video disusun':'Prompt disusun'];
  fl0=document.activeElement;S.part='skrip';if(calm())return done();
  $('#forge').hidden=false;$('#forge').className='';$('.fin').innerHTML=mark('mf')+`<ol role="status">${L.map((x,i)=>`<li style="--i:${i}">${x}</li>`).join('')}</ol>`;ft=setTimeout(done,2150);}
 function done(){clearTimeout(ft);go({step:4});const f=$('#forge');if(f.hidden)return;f.classList.add('out');setTimeout(()=>{f.hidden=true;$('.fin').innerHTML=''},360)}
@@ -96,24 +106,26 @@ let sure=0;
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.tab)return go({tab:d.tab});
  if(d.step)return go({step:+d.step});
- if(d.seg){if(d.seg!==S.seg){S.topic='';S.cta='';S.story='';S.cat=d.seg==='my'?'salah':''}S.seg=d.seg;redraw(`[data-seg=${d.seg}]`);$('#topik').scrollIntoView({behavior:calm()?'auto':'smooth'});return}
+ if(d.seg){if(d.seg!==S.seg){if(S.out==='join')S.out='';S.topic='';S.cta='';S.story='';S.cat=d.seg==='my'?'salah':''}S.seg=d.seg;redraw(`[data-seg=${d.seg}]`);$('#topik').scrollIntoView({behavior:calm()?'auto':'smooth'});return}
  if(d.cat){S.cat=d.cat;return redraw(`[data-cat=${d.cat}]`)}
  if(d.flown!==undefined){S.cat=d.flown;return redraw(`[data-flown="${d.flown}"]`)}
  if(d.topic)return go({topic:d.topic,step:2});
  if(d.out)return go({out:d.out,step:3,part:'skrip'});
- for(const k of ['dur','first','kind','part'])if(d[k]){S[k]=d[k];return redraw(`[data-${k}="${d[k]}"]`)}
+ for(const k of ['plat','link','dur','first','kind','part'])if(d[k]){S[k]=d[k];return redraw(`[data-${k}="${d[k]}"]`)}
  switch(d.act){
   case'own':return go({topic:'own',step:2});
+  case'join':return go({seg:'join',topic:'',out:'join',step:3,story:''});
   case'forge':return forge();
   case'replay':{const s=$('.scr');s.replaceWith(s.cloneNode(true));return}
   case'copy':return copy(buildPrompt(S));
-  case'new':return go({tab:'bina',step:1,seg:'',topic:'',cat:'salah',ownMy:'',ownFl:'',out:'',cta:'',comment:'',script:'',story:''});
+  case'new':return go({tab:'bina',step:1,seg:'',topic:'',cat:'salah',ownMy:'',ownFl:'',out:'',cta:'',post:'',comment:'',script:'',story:''});
   case'check':checked=true;render();$('#hasil').scrollIntoView();$('#hasil').focus({preventScroll:true});return;
   case'fix':return copy(fixPrompt(S.check,checkText(S.check,S.kind)),'Prompt pembetulan disalin.');
   case'reset':if(!sure){sure=1;b.textContent='Pasti? Tekan sekali lagi';setTimeout(()=>{sure=0;b.textContent='Padam data saya'},4000);return}try{localStorage.removeItem(CONFIG.key)}catch(_){}S=fresh();checked=false;render(1);toast('Semua data dipadam.');
  }});
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S[k]=e.target.value;save();
  if(k===own()&&$('[data-act=own]'))$('[data-act=own]').disabled=S[k].trim().length<=5;
+ if(k==='post')$('[data-act=forge]').disabled=S.post.trim().length<10;
  if(k==='check'){$('[data-act=check]').disabled=!S.check.trim();checked=false;$('#hasil')?.remove()}
  if(k==='script'&&$('#prompt'))$('#prompt').textContent=buildPrompt(S)});
 $('#asof').textContent=CONFIG.checked;render();

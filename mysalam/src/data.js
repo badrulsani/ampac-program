@@ -3,7 +3,7 @@
    Bila syarat 2027 diumumkan: tukar CONFIG.checked, teks FACTS dan nilai RULES di sini. */
 const BASE='https://www.mysalam.com.my/mys/info/?url=';
 const CONFIG={
-  name:'mySalam Creator Hub', version:'0.2', checked:'30 Disember 2026',
+  name:'mySalam Creator Hub', version:'0.3', checked:'30 Disember 2026',
   hotline:'1-300-88-8938', site:'www.mysalam.com.my', key:'mysalam.creatorhub.v2'
 };
 /* Nilai yang dibenarkan oleh Semak Fakta */
@@ -98,6 +98,7 @@ const OUTS={
  balas:{n:'Balas komen',d:'Jawab netizen dengan sopan',g:'Threads'},
  talking:{n:'Head Talking',d:'Skrip, kemudian Claude edit rakaman anda jadi video',g:'Video'},
  motion:{n:'Motion Graphic',d:'Claude bina video animasi penuh',g:'Video'},
+ join:{n:'Join Conversation',d:'Komen pada post orang lain',g:'Join'},
  pek:{n:'Pek FB, IG dan TikTok',d:'Satu video, siap untuk tiga platform: teks kulit, kapsyen, hashtag dan komen pertama',g:'Pek'}
 };
 const PARTS={talking:[['skrip','1. Skrip'],['edit','2. Edit jadi video']]};
@@ -105,4 +106,6 @@ const AUD=['Pesakit dan keluarga di hospital','Penerima STR','Anak yang uruskan 
 const TONE=['Santai dan mesra','Tenang dan empati','Lucu tapi sopan','Tegas dan jelas'];
 const CTA={my:['Semak kelayakan di www.mysalam.com.my','Datang ke kios mySalam','Kongsi dengan ahli keluarga','Simpan untuk rujukan','Tanya soalan di komen','Tanpa ajakan'],
  fl:['Cuba satu langkah hari ini','Kongsi dengan ahli keluarga','Simpan untuk rujukan','Cerita pengalaman di komen','Tanpa ajakan']};
+const LINKS=[['auto','Ikut kesesuaian'],['my','mySalam'],['fl','Financial Literacy'],['none','Borak biasa']];
+const PLAT=['Threads','Facebook','Instagram','TikTok'];
 const LANG=['Bahasa Melayu santai','Bahasa Melayu standard','Campuran BM dan English'];
