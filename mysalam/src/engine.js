@@ -193,6 +193,15 @@ ${ADUN}`;}
 const ADUN='Fade in setengah saat dan fade out 2 saat di hujung. Kuatkan sekitar -24 LUFS supaya voice over nanti jelas di hadapan. Kurangkan frekuensi 1 hingga 4 kHz sedikit untuk memberi ruang kepada suara. Tiada vokal, tiada clipping.\nSemak fail audio akhir dengan ffprobe dan ukur kekuatannya. Pastikan muzik tidak terputus sebelum video habis.\nBeri dua fail MP4: satu dengan muzik, satu tanpa muzik.';
 function setupMotion(first){const t=['1. Node.js: semak dengan "node -v". Perlu versi 22.19 atau lebih baharu.','2. FFmpeg dan FFprobe: semak dengan "ffmpeg -version". Jika tiada, pasang dengan pengurus pakej sistem, contohnya "apt-get install -y ffmpeg". Jika tiada kebenaran, guna pakej npm "ffmpeg-static" dan "ffprobe-static".','3. HyperFrames (sumber rasmi: github.com/heygen-com/hyperframes): jalankan "npx -y hyperframes init projek --example blank --resolution portrait --non-interactive".','4. Jalankan "npx hyperframes doctor", kemudian render ujian 2 saat untuk pastikan semuanya berfungsi.'],f='Jika pemasangan atau muat turun disekat, beritahu saya dengan jujur apa yang disekat. Jangan dakwa ia berjaya.';
  return first?['PERSEDIAAN KALI PERTAMA (buat ini dahulu)','Saya baru pertama kali guna Claude untuk buat video. Semak apa yang sudah ada, kemudian muat turun dan pasang yang belum ada. Jalankan sendiri, jangan suruh saya taip arahan.',...t,'Beritahu saya dalam satu ayat apabila semuanya sedia, kemudian terus ke LANGKAH 1.',f].join('\n'):'PERSEDIAAN\nHyperFrames dan FFmpeg pernah dipasang. Semak dengan "npx hyperframes doctor". Guna yang ada. Jika sesi ini tidak memilikinya, pasang semula daripada sumber rasmi tanpa bertanya.\n'+f;}
+const FOTO=`GAMBAR SAYA
+Saya lampirkan beberapa gambar secara rawak dalam chat ini. Anda yang pilih dan susun.
+Buka dan lihat setiap gambar dahulu. Padankan setiap satu dengan babak yang paling sesuai dengan mesejnya, bukan ikut turutan saya lampirkan. Dalam storyboard, nyatakan gambar mana untuk babak mana dan sebabnya secara ringkas.
+Tidak perlu guna semua. Ketepikan gambar yang kabur, berulang atau tidak berkaitan, dan senaraikan gambar yang tidak digunakan. Babak tanpa gambar yang sesuai guna ikon atau tipografi.
+Gunakan fail gambar asal dalam video. Jangan lukis semula, jana gantian atau ubah wajah, badan dan pakaian. Pembetulan cahaya, warna dan potongan bingkai dibenarkan.
+Jadikan gambar sebahagian daripada animasi: zoom perlahan, gerakan parallax, bingkai yang terbuka, atau potongan bentuk. Jangan jadikan tayangan slaid biasa. Pastikan wajah berada dalam bingkai dan tidak ditutup teks. Jangan regangkan gambar.
+Letak lapisan warna atau panel supaya teks jelas dibaca, dan samakan rona semua gambar supaya nampak satu set.
+Jangan guna gambar yang menunjukkan pesakit yang boleh dikenali, kad pengenalan, rekod perubatan, borang atau skrin dengan data peribadi. Beritahu saya gambar mana yang diketepikan. Jangan teka identiti sesiapa, dan jangan gambarkan sesiapa sebagai pesakit atau penerima bantuan jika saya tidak menyatakannya.
+Jika tiada gambar dilampirkan, ingatkan saya dalam satu ayat dan teruskan storyboard tanpa gambar.`;
 const TASK={
  threads:()=>'TUGASAN: SATU POSTING THREADS\nBeri 3 pilihan ayat pertama yang berbeza. Kemudian tulis satu posting lengkap menggunakan yang terbaik.\nSusunan: ayat pembuka, isi utama, contoh ringkas, penutup.\nMaksimum 450 aksara termasuk ruang. Tiada hashtag. Jangan letak label seperti Hook atau CTA dalam posting.',
  bersiri:()=>'TUGASAN: THREADS BERSIRI, 5 POSTING\nPosting 1: hook yang buat orang mahu baca seterusnya, tanpa menipu.\nPosting 2 hingga 4: satu idea setiap satu.\nPosting 5: ringkasan dan penutup.\nNomborkan 1/5 hingga 5/5. Setiap posting maksimum 450 aksara. Tiada hashtag.',
@@ -200,11 +209,11 @@ const TASK={
  talking:s=>{const d=+s.dur||45;return `TUGASAN: SKRIP HEAD TALKING ${d} SAAT\nPanjang skrip ${Math.round(d*1.7)} hingga ${Math.round(d*2.1)} perkataan.\nBeri 3 hook untuk 3 saat pertama. Pilih satu, kemudian tulis skrip penuh untuk dibaca di depan telefon.\nSusunan: hook, isi, contoh, penutup.\nTulis angka seperti disebut, contohnya "lima puluh ringgit".\nBeri 3 tip penyampaian: suara, mata dan tangan.\nSkrip penuh mesti bersih untuk dibaca, tanpa label atau arahan di tengah ayat.`;},
  motion:s=>{const d=+s.dur||30,n=d<=20?4:d<=30?5:d<=45?6:7;return `TUGASAN: VIDEO MOTION GRAPHIC ${d} SAAT BERSAMA SKRIP VOICE OVER
 Bina video menggunakan HyperFrames sahaja. Jangan guna Claude Motion, walaupun ia tersedia dalam akaun ini. Jika HyperFrames tidak dapat dijalankan, beritahu saya puncanya dan jangan tukar kepada alat lain.
-LANGKAH 1: Tunjukkan storyboard ${n} babak dalam jadual: masa, teks skrin yang tepat, ayat voice over, gerakan${topicOf(s).f.length?', nombor fakta yang digunakan':''}. Berhenti dan tunggu saya jawab "OK bina".
+LANGKAH 1: Tunjukkan storyboard ${n} babak dalam jadual: masa, teks skrin yang tepat, ayat voice over, ${s.foto==='tidak'?'':'gambar yang digunakan, '}gerakan${topicOf(s).f.length?', nombor fakta yang digunakan':''}. Berhenti dan tunggu saya jawab "OK bina".
 LANGKAH 2: Selepas saya jawab, bina video itu, kemudian beri video dan skrip voice over dalam jawapan yang sama. Simpan projek dan fail muzik untuk LANGKAH 3.
 LANGKAH 3: Apabila saya lampirkan rakaman suara dan tulis "Gabungkan", ikut bahagian GABUNGKAN di bawah. Terus buat tanpa bertanya.
 
-SKRIP VOICE OVER
+${s.foto==='tidak'?'':FOTO+'\n\n'}SKRIP VOICE OVER
 Panjang ${Math.round(d*1.7)} hingga ${Math.round(d*2.1)} perkataan. Bunyi seperti orang bercakap, bukan membaca poster.
 Tulis angka seperti disebut, contohnya "lima puluh ringgit". Skrip juga mesti mematuhi PAGAR.
 Tempoh setiap babak ikut panjang ayatnya, sekitar 2 perkataan sesaat, dengan jeda setengah saat antara babak. Teks skrin muncul ketika ayatnya disebut.
