@@ -202,6 +202,12 @@ Jadikan gambar sebahagian daripada animasi: zoom perlahan, gerakan parallax, bin
 Letak lapisan warna atau panel supaya teks jelas dibaca, dan samakan rona semua gambar supaya nampak satu set.
 Jangan guna gambar yang menunjukkan pesakit yang boleh dikenali, kad pengenalan, rekod perubatan, borang atau skrin dengan data peribadi. Beritahu saya gambar mana yang diketepikan. Jangan teka identiti sesiapa, dan jangan gambarkan sesiapa sebagai pesakit atau penerima bantuan jika saya tidak menyatakannya.
 Jika tiada gambar dilampirkan, ingatkan saya dalam satu ayat dan teruskan storyboard tanpa gambar.`;
+const LOGOAKHIR=`LOGO DI HUJUNG
+Saya lampirkan logo rasmi bernama logo-mySalam.png. Ia logo, bukan gambar untuk babak.
+Tambah babak penutup sekitar 2.5 saat selepas ayat terakhir, dengan latar putih bersih. Letak logo di tengah, lebar sekitar 60% skrin, dengan ruang kosong yang luas di sekelilingnya. Babak ini tidak perlu voice over dan tidak dikira dalam bilangan babak.
+Guna fail asal. Jangan lukis semula, tukar warna, regangkan, putar, potong atau tambah kesan pada logo. Hanya fade in dan zoom yang sangat perlahan dibenarkan, dengan nisbah asal dikekalkan.
+Bandingkan frame terakhir dengan fail asal sebelum menghantar. Kekalkan babak logo ini selepas GABUNGKAN.
+Jika logo tidak dilampirkan, minta saya lampirkan ketika menunjukkan storyboard. Jangan ganti dengan logo rekaan.`;
 const TASK={
  threads:()=>'TUGASAN: SATU POSTING THREADS\nBeri 3 pilihan ayat pertama yang berbeza. Kemudian tulis satu posting lengkap menggunakan yang terbaik.\nSusunan: ayat pembuka, isi utama, contoh ringkas, penutup.\nMaksimum 450 aksara termasuk ruang. Tiada hashtag. Jangan letak label seperti Hook atau CTA dalam posting.',
  bersiri:()=>'TUGASAN: THREADS BERSIRI, 5 POSTING\nPosting 1: hook yang buat orang mahu baca seterusnya, tanpa menipu.\nPosting 2 hingga 4: satu idea setiap satu.\nPosting 5: ringkasan dan penutup.\nNomborkan 1/5 hingga 5/5. Setiap posting maksimum 450 aksara. Tiada hashtag.',
@@ -229,7 +235,7 @@ ${s.muzik&&s.muzik!=='tiada'?'Masukkan muzik latar yang sama. Guna video tanpa m
 Jika saya tersalah sebut angka atau syarat, beritahu saya ayat mana sebelum saya pos.
 Beri satu MP4 akhir yang lengkap. Semak suara wujud dari awal hingga akhir. Jika fail suara tidak dapat dibaca, beritahu saya dengan jujur. Dalam langkah ini, tidak perlu beri semula skrip.
 
-${muzik(s)}\n\nREKA BENTUK\nTempoh sekitar ${d} saat, ikut panjang skrip. Babak 1 mesti menarik dalam 2 saat.\nMaksimum 8 perkataan setiap skrin. Teks besar dan kekal cukup lama untuk dibaca dua kali.\n${warna(s,'babak','video')}\nSatu keluarga font yang bersih.\nKinetic typography, ikon ringkas dan gerakan licin yang berkait dengan maksud ayat. Setiap babak bersambung ke babak seterusnya.\nJauhkan teks 220px dari atas, 480px dari bawah dan 120px dari tepi.\nSemua maklumat mesti boleh difahami tanpa bunyi.\nJangan reka atau lukis logo mySalam, kerajaan atau hospital. Guna logo hanya jika saya muat naik.`;},
+${muzik(s)}\n\nREKA BENTUK\nTempoh sekitar ${d} saat, ikut panjang skrip. Babak 1 mesti menarik dalam 2 saat.\nMaksimum 8 perkataan setiap skrin. Teks besar dan kekal cukup lama untuk dibaca dua kali.\n${warna(s,'babak','video')}\nSatu keluarga font yang bersih.\nKinetic typography, ikon ringkas dan gerakan licin yang berkait dengan maksud ayat. Setiap babak bersambung ke babak seterusnya.\nJauhkan teks 220px dari atas, 480px dari bawah dan 120px dari tepi.\nSemua maklumat mesti boleh difahami tanpa bunyi.\nJangan reka atau lukis logo mySalam, kerajaan atau hospital. Guna logo hanya jika saya muat naik.${s.logo==='ya'?'\n\n'+LOGOAKHIR:''}`;},
  carousel:s=>{if(isGPT(s))return carouselGPT(s);const n=nSlide(s),full=s.isi==='penuh',fl=topicOf(s).seg==='fl';return `TUGASAN: CAROUSEL ${n} SLIDE, SAIZ 4:5
 Siapkan ${n} gambar PNG berasingan, tepat 1080 x 1350 piksel setiap satu, sedia untuk dimuat naik ke Instagram, Facebook dan TikTok.
 ${bahan(s)}Terus siapkan semua ${n} slide dalam satu jawapan. Jangan berhenti untuk minta kelulusan setiap slide.

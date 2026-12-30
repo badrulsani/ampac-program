@@ -89,3 +89,4 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:13px/1.6 ui-monosp
 @media(max-width:350px){.ptop b{font-size:14px}.ptime{font-size:12px}.hero h1{font-size:32px}.stage{grid-template-columns:1fr;justify-items:center}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}.pv *,.trk,.jb *,.wave i,.man,.bars i,.player .pp:before,.player .pp:after{animation:none!important}.river .run{display:none}}
 @media(prefers-reduced-motion:reduce){.cs.c1{transform:translateX(-74px) scale(.8)}.cs.c2{transform:translateX(74px) scale(.8)}.cs.c0{z-index:3}}
+.lg{margin-top:12px;display:grid;gap:10px}.lg p{margin:0}.lg img{display:block;width:100%;max-width:300px;margin:0 auto;background:#fff;border-radius:12px;padding:10px;-webkit-touch-callout:default}
