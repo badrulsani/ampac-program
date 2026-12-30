@@ -3,7 +3,7 @@
    Bila syarat 2027 diumumkan: tukar CONFIG.checked, teks FACTS dan nilai RULES di sini. */
 const BASE='https://www.mysalam.com.my/mys/info/?url=';
 const CONFIG={
-  name:'mySalam Creator Hub', version:'1.1', checked:'30 Disember 2026',
+  name:'mySalam Creator Hub', version:'1.2', checked:'30 Disember 2026',
   hotline:'1-300-88-8938', site:'www.mysalam.com.my', key:'mysalam.creatorhub.v2'
 };
 /* Nilai yang dibenarkan oleh Semak Fakta */
@@ -97,7 +97,7 @@ const OUTS={
  bersiri:{n:'Posting bersiri',d:'5 posting bersambung',g:'Threads'},
  balas:{n:'Balas komen',d:'Jawab netizen dengan sopan',g:'Threads'},
  talking:{n:'Head Talking',d:'Skrip, kemudian Claude edit rakaman anda jadi video',g:'Video'},
- motion:{n:'Motion Graphic',d:'Claude bina video animasi penuh',g:'Video'},
+ motion:{n:'Motion Graphic',d:'Video animasi penuh bersama skrip voice over',g:'Video'},
  join:{n:'Join Conversation',d:'Komen pada post orang lain',g:'Join'},
  carousel:{n:'Carousel',d:'5 hingga 7 slide saiz 4:5, siap sebagai gambar bersama kapsyen',g:'Carousel'}
 };
@@ -106,6 +106,7 @@ const GAYA=[['korporat','Bersih korporat'],['bold','Bold edukasi'],['info','Info
 const AI=[['gpt','ChatGPT'],['claude','Claude']];
 const STYLE=[['real','Ultra realistic'],['chibi','3D chibi'],['anime','Anime'],['kartun','Animasi 3D'],['moden','Ilustrasi moden'],['air','Cat air'],['komik','Komik pop'],['clay','Clay 3D']];
 const ISI=[['ringkas','Ringkas'],['penuh','Berhurai']];
+const MUZIK=[['tiada','Tanpa muzik'],['tenang','Tenang'],['ceria','Ceria'],['inspirasi','Inspirasi'],['korporat','Korporat'],['sendiri','Lagu saya']];
 const PARTS={talking:[['skrip','1. Skrip'],['edit','2. Edit jadi video']]};
 const AUD=['Pesakit dan keluarga di hospital','Penerima STR','Anak yang uruskan mak ayah','Suami isteri','Belia dan pekerja muda','Masyarakat umum'];
 const TONE=['Santai dan mesra','Tenang dan empati','Lucu tapi sopan','Tegas dan jelas'];
