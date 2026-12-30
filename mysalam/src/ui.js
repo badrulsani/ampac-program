@@ -24,8 +24,8 @@ const mark=(id,full)=>`<svg ${full?'class="hlogo" viewBox="0 0 1000 384" role="i
 const ECG='M0 23H92L104 12L116 36L130 4L144 42L154 23H';
 
 /* ===== LAGU ===== */
-const WAVE=[70,78,74,74,78,88,86,83,75,79,81,86,73,85,81,82,92,85,88,86,74,85,87,86,81,86,89,95,90,69,44,88,87,84,87,94,96,84,71,76,92,91,90,89,83,89,87,96,85,74,88,90,90,100,84,66];
-const LEN=201,song=new Audio();song.preload='none';let started=false;
+const WAVE=[65,80,85,78,77,77,75,71,91,91,90,81,97,85,85,73,80,82,88,88,87,93,69,80,88,90,83,81,89,97,91,90,91,96,92,90,73,86,86,97,85,97,89,81,85,93,90,97,92,98,100,96,93,62,28,15];
+const LEN=111,song=new Audio();song.preload='none';let started=false;
 const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 /* Lagu dibenam di hujung fail; ditukar jadi Blob hanya bila ditekan */
 function loadSong(){if(song.src)return true;const e=document.getElementById('lagu');if(!e){toast('Lagu masih dimuatkan. Cuba sekejap lagi.');return false}
