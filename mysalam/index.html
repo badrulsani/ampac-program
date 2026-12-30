@@ -115,7 +115,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:13px/1.6 ui-monosp
    Bila syarat 2027 diumumkan: tukar CONFIG.checked, teks FACTS dan nilai RULES di sini. */
 const BASE='https://www.mysalam.com.my/mys/info/?url=';
 const CONFIG={
-  name:'mySalam Creator Hub', version:'1.2', checked:'30 Disember 2026',
+  name:'mySalam Creator Hub', version:'1.3', checked:'30 Disember 2026',
   hotline:'1-300-88-8938', site:'www.mysalam.com.my', key:'mysalam.creatorhub.v2'
 };
 /* Nilai yang dibenarkan oleh Semak Fakta */
@@ -430,15 +430,24 @@ const TASK={
  motion:s=>{const d=+s.dur||30,n=d<=20?4:d<=30?5:d<=45?6:7;return `TUGASAN: VIDEO MOTION GRAPHIC ${d} SAAT BERSAMA SKRIP VOICE OVER
 Bina video menggunakan HyperFrames sahaja. Jangan guna Claude Motion, walaupun ia tersedia dalam akaun ini. Jika HyperFrames tidak dapat dijalankan, beritahu saya puncanya dan jangan tukar kepada alat lain.
 LANGKAH 1: Tunjukkan storyboard ${n} babak dalam jadual: masa, teks skrin yang tepat, ayat voice over, gerakan${topicOf(s).f.length?', nombor fakta yang digunakan':''}. Berhenti dan tunggu saya jawab "OK bina".
-LANGKAH 2: Selepas saya jawab, bina video itu, kemudian beri video dan skrip voice over dalam jawapan yang sama.
+LANGKAH 2: Selepas saya jawab, bina video itu, kemudian beri video dan skrip voice over dalam jawapan yang sama. Simpan projek dan fail muzik untuk LANGKAH 3.
+LANGKAH 3: Apabila saya lampirkan rakaman suara dan tulis "Gabungkan", ikut bahagian GABUNGKAN di bawah. Terus buat tanpa bertanya.
 
 SKRIP VOICE OVER
 Panjang ${Math.round(d*1.7)} hingga ${Math.round(d*2.1)} perkataan. Bunyi seperti orang bercakap, bukan membaca poster.
 Tulis angka seperti disebut, contohnya "lima puluh ringgit". Skrip juga mesti mematuhi PAGAR.
 Tempoh setiap babak ikut panjang ayatnya, sekitar 2 perkataan sesaat, dengan jeda setengah saat antara babak. Teks skrin muncul ketika ayatnya disebut.
 Teks skrin ialah kata kunci, bukan salinan penuh skrip.
-Voice over akan dirakam selepas ini. Jangan jana suara AI dan jangan masukkan suara dalam video.
+Saya akan rakam voice over sendiri selepas ini. Jangan jana suara AI dan jangan masukkan suara dalam video.
 Selepas render, semak masa sebenar setiap babak dan pastikan Skrip ikut masa sepadan dengannya. Format setiap baris: 0:00 - 0:04, kemudian ayatnya.
+
+GABUNGKAN (hanya selepas saya hantar rakaman suara)
+Guna suara saya yang asal. Jangan ganti, klon atau tukar dengan suara AI. Rakaman mungkin fail audio atau video. Jika video, ambil bunyinya sahaja.
+Buang bunyi senyap di awal dan akhir, kurangkan bunyi latar dan ratakan kekuatan suara sekitar -16 LUFS. Jangan ubah kelajuan suara.
+Kesan jeda antara ayat dan padankan dengan Skrip voice over. Jika masa babak lari lebih setengah saat daripada suara, laraskan tempoh babak dalam projek HyperFrames dan render semula. Jika projek tiada, guna MP4 yang saya lampirkan. Jangan potong suara. Jika suara lebih panjang, panjangkan babak terakhir.
+${s.muzik&&s.muzik!=='tiada'?'Masukkan muzik latar yang sama. Guna video tanpa muzik sebagai asas supaya muzik tidak bertindih, dan perlahankan muzik ketika saya bercakap.':'Jangan tambah muzik.'}
+Jika saya tersalah sebut angka atau syarat, beritahu saya ayat mana sebelum saya pos.
+Beri satu MP4 akhir yang lengkap. Semak suara wujud dari awal hingga akhir. Jika fail suara tidak dapat dibaca, beritahu saya dengan jujur. Dalam langkah ini, tidak perlu beri semula skrip.
 
 ${muzik(s)}\n\nREKA BENTUK\nTempoh sekitar ${d} saat, ikut panjang skrip. Babak 1 mesti menarik dalam 2 saat.\nMaksimum 8 perkataan setiap skrin. Teks besar dan kekal cukup lama untuk dibaca dua kali.\n${warna(s,'babak','video')}\nSatu keluarga font yang bersih.\nKinetic typography, ikon ringkas dan gerakan licin yang berkait dengan maksud ayat. Setiap babak bersambung ke babak seterusnya.\nJauhkan teks 220px dari atas, 480px dari bawah dan 120px dari tepi.\nSemua maklumat mesti boleh difahami tanpa bunyi.\nJangan reka atau lukis logo mySalam, kerajaan atau hospital. Guna logo hanya jika saya muat naik.`;},
  carousel:s=>{if(isGPT(s))return carouselGPT(s);const n=nSlide(s),full=s.isi==='penuh',fl=topicOf(s).seg==='fl';return `TUGASAN: CAROUSEL ${n} SLIDE, SAIZ 4:5
@@ -672,7 +681,7 @@ const step3=()=>{if(S.seg==='join')return stepJoin();const t=topicOf(S),vid=['ta
 const NEXT={
  skrip:['Salin prompt dan tampal di Claude.','Salin blok "Skrip penuh", kemudian rakam secara menegak di tempat yang terang dan senyap.','Dah rakam? Tekan "2. Edit jadi video" di atas.'],
  edit:['Buka chat baru di Claude dan lampirkan video rakaman anda.','Salin prompt ini dan tampal dalam chat yang sama.','Tunggu sampai Claude beri fail MP4, kemudian tonton sampai habis.'],
- motion:['Salin prompt dan tampal di Claude.','Semak storyboard dan skrip. Jika betul, jawab "OK bina".','Simpan video MP4, kemudian salin blok "Skrip voice over".','Buka video dalam editor TikTok, Instagram atau CapCut dan rakam suara anda. Ikut masa dalam blok "Skrip ikut masa".'],
+ motion:['Salin prompt dan tampal di Claude.','Semak storyboard dan skrip. Jika betul, jawab "OK bina".','Simpan video MP4, kemudian salin blok "Skrip voice over".','Rakam suara anda membaca Skrip voice over.','Dalam chat yang sama, lampirkan rakaman suara bersama video MP4 tadi, kemudian tulis "Gabungkan".'],
  gpt:['Salin prompt dan tampal di ChatGPT.','Tunggu sampai semua gambar siap. Zoom setiap satu dan semak ejaan serta angka.','Ada yang salah? Balas, contohnya: "Betulkan slide 3, ejaan wad salah".','Simpan gambar ikut turutan, kemudian salin blok Kapsyen dan pos sebagai carousel.'],
  carousel:['Salin prompt dan tampal di Claude.','Tunggu sampai semua slide siap. Buka satu persatu dan semak ejaan serta angka.','Simpan gambar ikut nombor, kemudian salin blok Kapsyen dan pos sebagai carousel.'],
  join:['Salin prompt dan tampal di Claude.','Salin satu komen yang paling kena, kemudian ubah sikit ikut cara anda.','Jangan guna komen yang sama di banyak post.'],

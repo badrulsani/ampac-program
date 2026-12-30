@@ -201,15 +201,24 @@ const TASK={
  motion:s=>{const d=+s.dur||30,n=d<=20?4:d<=30?5:d<=45?6:7;return `TUGASAN: VIDEO MOTION GRAPHIC ${d} SAAT BERSAMA SKRIP VOICE OVER
 Bina video menggunakan HyperFrames sahaja. Jangan guna Claude Motion, walaupun ia tersedia dalam akaun ini. Jika HyperFrames tidak dapat dijalankan, beritahu saya puncanya dan jangan tukar kepada alat lain.
 LANGKAH 1: Tunjukkan storyboard ${n} babak dalam jadual: masa, teks skrin yang tepat, ayat voice over, gerakan${topicOf(s).f.length?', nombor fakta yang digunakan':''}. Berhenti dan tunggu saya jawab "OK bina".
-LANGKAH 2: Selepas saya jawab, bina video itu, kemudian beri video dan skrip voice over dalam jawapan yang sama.
+LANGKAH 2: Selepas saya jawab, bina video itu, kemudian beri video dan skrip voice over dalam jawapan yang sama. Simpan projek dan fail muzik untuk LANGKAH 3.
+LANGKAH 3: Apabila saya lampirkan rakaman suara dan tulis "Gabungkan", ikut bahagian GABUNGKAN di bawah. Terus buat tanpa bertanya.
 
 SKRIP VOICE OVER
 Panjang ${Math.round(d*1.7)} hingga ${Math.round(d*2.1)} perkataan. Bunyi seperti orang bercakap, bukan membaca poster.
 Tulis angka seperti disebut, contohnya "lima puluh ringgit". Skrip juga mesti mematuhi PAGAR.
 Tempoh setiap babak ikut panjang ayatnya, sekitar 2 perkataan sesaat, dengan jeda setengah saat antara babak. Teks skrin muncul ketika ayatnya disebut.
 Teks skrin ialah kata kunci, bukan salinan penuh skrip.
-Voice over akan dirakam selepas ini. Jangan jana suara AI dan jangan masukkan suara dalam video.
+Saya akan rakam voice over sendiri selepas ini. Jangan jana suara AI dan jangan masukkan suara dalam video.
 Selepas render, semak masa sebenar setiap babak dan pastikan Skrip ikut masa sepadan dengannya. Format setiap baris: 0:00 - 0:04, kemudian ayatnya.
+
+GABUNGKAN (hanya selepas saya hantar rakaman suara)
+Guna suara saya yang asal. Jangan ganti, klon atau tukar dengan suara AI. Rakaman mungkin fail audio atau video. Jika video, ambil bunyinya sahaja.
+Buang bunyi senyap di awal dan akhir, kurangkan bunyi latar dan ratakan kekuatan suara sekitar -16 LUFS. Jangan ubah kelajuan suara.
+Kesan jeda antara ayat dan padankan dengan Skrip voice over. Jika masa babak lari lebih setengah saat daripada suara, laraskan tempoh babak dalam projek HyperFrames dan render semula. Jika projek tiada, guna MP4 yang saya lampirkan. Jangan potong suara. Jika suara lebih panjang, panjangkan babak terakhir.
+${s.muzik&&s.muzik!=='tiada'?'Masukkan muzik latar yang sama. Guna video tanpa muzik sebagai asas supaya muzik tidak bertindih, dan perlahankan muzik ketika saya bercakap.':'Jangan tambah muzik.'}
+Jika saya tersalah sebut angka atau syarat, beritahu saya ayat mana sebelum saya pos.
+Beri satu MP4 akhir yang lengkap. Semak suara wujud dari awal hingga akhir. Jika fail suara tidak dapat dibaca, beritahu saya dengan jujur. Dalam langkah ini, tidak perlu beri semula skrip.
 
 ${muzik(s)}\n\nREKA BENTUK\nTempoh sekitar ${d} saat, ikut panjang skrip. Babak 1 mesti menarik dalam 2 saat.\nMaksimum 8 perkataan setiap skrin. Teks besar dan kekal cukup lama untuk dibaca dua kali.\n${warna(s,'babak','video')}\nSatu keluarga font yang bersih.\nKinetic typography, ikon ringkas dan gerakan licin yang berkait dengan maksud ayat. Setiap babak bersambung ke babak seterusnya.\nJauhkan teks 220px dari atas, 480px dari bawah dan 120px dari tepi.\nSemua maklumat mesti boleh difahami tanpa bunyi.\nJangan reka atau lukis logo mySalam, kerajaan atau hospital. Guna logo hanya jika saya muat naik.`;},
  carousel:s=>{if(isGPT(s))return carouselGPT(s);const n=nSlide(s),full=s.isi==='penuh',fl=topicOf(s).seg==='fl';return `TUGASAN: CAROUSEL ${n} SLIDE, SAIZ 4:5

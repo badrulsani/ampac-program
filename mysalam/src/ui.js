@@ -96,7 +96,7 @@ const step3=()=>{if(S.seg==='join')return stepJoin();const t=topicOf(S),vid=['ta
 const NEXT={
  skrip:['Salin prompt dan tampal di Claude.','Salin blok "Skrip penuh", kemudian rakam secara menegak di tempat yang terang dan senyap.','Dah rakam? Tekan "2. Edit jadi video" di atas.'],
  edit:['Buka chat baru di Claude dan lampirkan video rakaman anda.','Salin prompt ini dan tampal dalam chat yang sama.','Tunggu sampai Claude beri fail MP4, kemudian tonton sampai habis.'],
- motion:['Salin prompt dan tampal di Claude.','Semak storyboard dan skrip. Jika betul, jawab "OK bina".','Simpan video MP4, kemudian salin blok "Skrip voice over".','Buka video dalam editor TikTok, Instagram atau CapCut dan rakam suara anda. Ikut masa dalam blok "Skrip ikut masa".'],
+ motion:['Salin prompt dan tampal di Claude.','Semak storyboard dan skrip. Jika betul, jawab "OK bina".','Simpan video MP4, kemudian salin blok "Skrip voice over".','Rakam suara anda membaca Skrip voice over.','Dalam chat yang sama, lampirkan rakaman suara bersama video MP4 tadi, kemudian tulis "Gabungkan".'],
  gpt:['Salin prompt dan tampal di ChatGPT.','Tunggu sampai semua gambar siap. Zoom setiap satu dan semak ejaan serta angka.','Ada yang salah? Balas, contohnya: "Betulkan slide 3, ejaan wad salah".','Simpan gambar ikut turutan, kemudian salin blok Kapsyen dan pos sebagai carousel.'],
  carousel:['Salin prompt dan tampal di Claude.','Tunggu sampai semua slide siap. Buka satu persatu dan semak ejaan serta angka.','Simpan gambar ikut nombor, kemudian salin blok Kapsyen dan pos sebagai carousel.'],
  join:['Salin prompt dan tampal di Claude.','Salin satu komen yang paling kena, kemudian ubah sikit ikut cara anda.','Jangan guna komen yang sama di banyak post.'],
