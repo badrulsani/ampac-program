@@ -1,7 +1,7 @@
 /* ===== ANTARA MUKA ===== */
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const fresh=()=>({tab:'bina',step:1,seg:'',cat:'salah',topic:'',ownMy:'',ownFl:'',out:'',part:'skrip',slides:'5',ai:'gpt',style:'real',gaya:'korporat',isi:'ringkas',first:'ya',aud:AUD[5],tone:TONE[0],lang:LANG[0],cta:'',dur:'30',name:'',place:'',role:'',spell:'jika dengar "my salam", tulis "mySalam"',story:'',post:'',plat:PLAT[0],link:'auto',comment:'',script:'',check:'',kind:'threads'});
+const fresh=()=>({tab:'bina',step:1,seg:'',cat:'salah',topic:'',ownMy:'',ownFl:'',out:'',part:'skrip',vo:'',suara:'ya',slides:'5',ai:'gpt',style:'real',gaya:'korporat',isi:'ringkas',first:'ya',aud:AUD[5],tone:TONE[0],lang:LANG[0],cta:'',dur:'30',name:'',place:'',role:'',spell:'jika dengar "my salam", tulis "mySalam"',story:'',post:'',plat:PLAT[0],link:'auto',comment:'',script:'',check:'',kind:'threads'});
 let S=fresh(),checked=false;
 try{const x=JSON.parse(localStorage.getItem(CONFIG.key)||'null');if(x&&typeof x==='object')for(const k in S)if(typeof x[k]==='string'||k==='step'&&x[k]>=1&&x[k]<=4)S[k]=x[k]}catch(e){}
 const own=()=>S.seg==='fl'?'ownFl':'ownMy';
@@ -87,7 +87,7 @@ const step3=()=>{if(S.seg==='join')return stepJoin();const t=topicOf(S),vid=['ta
  ${vid?stage():''}
  ${S.out==='balas'?area('comment','Komen yang nak dibalas','Tampal komen di sini','Buang nama dan maklumat peribadi orang itu dahulu.'):''}
  ${S.out==='carousel'?`${swipe()}<div><span class="lb">Nak guna AI mana?</span>${chips('ai','Pilihan AI',AI,S.ai)}<p class="hint">${isGPT(S)?'Untuk gambar yang lawa dan hidup. Akaun percuma ada had bilangan gambar.':'Untuk slide ilustrasi ringkas dan infografik. Ejaan serta angka lebih tepat.'}</p></div><div><span class="lb">Berapa slide?</span>${chips('slides','Bilangan slide',SLIDES.map(x=>[x,x+' slide']),S.slides)}</div><div><span class="lb">Gaya ${isGPT(S)?'gambar':'visual'}</span>${isGPT(S)?chips('style','Gaya gambar',STYLE,S.style):chips('gaya','Gaya visual',GAYA,S.gaya)}</div><div><span class="lb">Teks pada slide</span>${chips('isi','Jumlah teks',ISI,S.isi)}<p class="hint">${S.isi==='penuh'?'Tajuk dan beberapa ayat pendek setiap slide.':'Tajuk besar dan satu penerangan pendek setiap slide.'}</p></div>${area('script','Bahan anda (pilihan)','Tampal posting atau skrip yang nak dijadikan carousel','Jika kosong, AI guna topik yang dipilih. Nak guna gambar sendiri? Lampirkan dalam chat AI nanti.')}`:''}
- ${vid?`<div><span class="lb">Panjang video</span>${chips('dur','Panjang video dalam saat',['20','30','45','60'].map(d=>[d,d+' saat']),S.dur)}</div><div><span class="lb">Pertama kali guna Claude untuk buat video?</span>${chips('first','Pertama kali guna Claude',[['ya','Ya, pertama kali'],['tidak','Dah pernah']],S.first)}<p class="hint">${S.first==='ya'?'Prompt akan suruh Claude pasang HyperFrames, FFmpeg dan Whisper dahulu.':S.out==='talking'?'Prompt terus kepada kerja edit, tanpa arahan pemasangan.':'Claude akan semak dan guna alat yang sudah dipasang.'}</p></div>`:''}
+ ${vid?`<div><span class="lb">Panjang video</span>${chips('dur','Panjang video dalam saat',['20','30','45','60'].map(d=>[d,d+' saat']),S.dur)}</div>${S.out==='motion'?`<div><span class="lb">Nak masukkan suara sendiri?</span>${chips('suara','Suara sendiri',[['ya','Ya, suara saya'],['tidak','Tanpa suara']],S.suara)}${S.suara==='ya'?'<p class="hint">Claude akan sediakan skrip suara. Selepas video siap, rakam di menu Suara.</p>':''}</div>`:''}<div><span class="lb">Pertama kali guna Claude untuk buat video?</span>${chips('first','Pertama kali guna Claude',[['ya','Ya, pertama kali'],['tidak','Dah pernah']],S.first)}<p class="hint">${S.first==='ya'?'Prompt akan suruh Claude pasang HyperFrames, FFmpeg dan Whisper dahulu.':S.out==='talking'?'Prompt terus kepada kerja edit, tanpa arahan pemasangan.':'Claude akan semak dan guna alat yang sudah dipasang.'}</p></div>`:''}
  <div class="two">${sel('aud','Bercakap dengan siapa?',AUD)}${sel('tone','Nada',TONE)}${sel('cta','Penutup',CTA[S.seg],ctaOf(S))}${sel('lang','Bahasa',LANG)}</div>
  <details ${t.real||S.story||S.name?'open':''}><summary>Tambah diri anda (pilihan)</summary><div class="two">${inp('name','Nama panggilan','Contoh: Kak Ina')}${inp('place','Lokasi','Contoh: Hospital Kuantan')}</div><div>${area('story','Pengalaman sebenar anda',S.seg==='fl'?'Contoh: Dulu gaji saya selalu habis hari ke-15':'Contoh: Ada anak yang tak tahu ibunya layak claim','Cerita yang benar sahaja. Tanpa nama atau butiran yang boleh mengenal pasti orang.')}</div></details>
  <button class="btn" data-act="forge">Jana prompt</button></section>`};
@@ -96,16 +96,18 @@ const NEXT={
  skrip:['Salin prompt dan tampal di Claude.','Salin blok "Skrip penuh", kemudian rakam secara menegak di tempat yang terang dan senyap.','Dah rakam? Tekan "2. Edit jadi video" di atas.'],
  edit:['Buka chat baru di Claude dan lampirkan video rakaman anda.','Salin prompt ini dan tampal dalam chat yang sama.','Tunggu sampai Claude beri fail MP4, kemudian tonton sampai habis.'],
  motion:['Salin prompt dan tampal di Claude.','Semak teks dalam storyboard. Jika betul, jawab "OK bina".','Tunggu sampai Claude beri fail MP4, kemudian tonton sampai habis.'],
+ msuara:['Salin prompt dan tampal di Claude.','Semak storyboard. Salin blok "Skrip suara", kemudian jawab "OK bina".','Simpan fail MP4 daripada Claude ke telefon.','Buka menu Suara di bawah, pilih video itu dan rakam suara anda.'],
  gpt:['Salin prompt dan tampal di ChatGPT.','Tunggu sampai semua gambar siap. Zoom setiap satu dan semak ejaan serta angka.','Ada yang salah? Balas, contohnya: "Betulkan slide 3, ejaan wad salah".','Simpan gambar ikut turutan, kemudian salin blok Kapsyen dan pos sebagai carousel.'],
  carousel:['Salin prompt dan tampal di Claude.','Tunggu sampai semua slide siap. Buka satu persatu dan semak ejaan serta angka.','Simpan gambar ikut nombor, kemudian salin blok Kapsyen dan pos sebagai carousel.'],
  join:['Salin prompt dan tampal di Claude.','Salin satu komen yang paling kena, kemudian ubah sikit ikut cara anda.','Jangan guna komen yang sama di banyak post.'],
  x:['Salin prompt dan tampal di Claude.','Cari label SALIN dan tekan butang salin pada blok itu.','Ubah sikit supaya bunyi macam anda sendiri.']};
-const step4=()=>{const t=topicOf(S),pt=PARTS[S.out],gpt=S.out==='carousel'&&isGPT(S),k=pt?S.part:gpt?'gpt':S.out;return `<section class="sec">${H('Prompt anda dah siap')}<p class="lead">${esc(OUTS[S.out].n)}: ${esc(t.q)}</p>
+const step4=()=>{const t=topicOf(S),pt=PARTS[S.out],gpt=S.out==='carousel'&&isGPT(S),k=pt?S.part:gpt?'gpt':S.out==='motion'&&S.suara==='ya'?'msuara':S.out;return `<section class="sec">${H('Prompt anda dah siap')}<p class="lead">${esc(OUTS[S.out].n)}: ${esc(t.q)}</p>
  ${pt?chips('part','Bahagian prompt',pt,S.part):''}
  ${pt&&S.part==='edit'?`<div class="two">${inp('name','Nama panggilan (pilihan)','Contoh: Kak Ina')}${inp('role','Jawatan (pilihan)','Contoh: Krew mySalam')}</div>${inp('spell','Ejaan khas dalam subtitle (pilihan)','Contoh: jika dengar "Kak Ena", tulis "Kak Ina"',160)}`:''}
  <div class="row"><button class="btn" data-act="copy">Salin prompt</button><a class="btn navy" href="${gpt?'https://chatgpt.com/':'https://claude.ai/new'}" target="_blank" rel="noopener noreferrer">Buka ${gpt?'ChatGPT':'Claude'}</a></div>
  <div class="note"><b>Apa perlu buat</b><ol class="steps">${(NEXT[k]||NEXT.x).map(x=>`<li>${x}</li>`).join('')}</ol></div>
  ${S.out==='carousel'?'<div class="note"><b>Slide tak cukup?</b><p>Kalau AI berhenti separuh jalan, tampal arahan ini dalam chat yang sama.</p><button class="btn alt" data-act="resume" style="margin-top:12px;width:100%">Salin arahan sambung</button></div>':''}
+ ${S.out==='motion'&&S.suara==='ya'?'<button class="btn alt" data-tab="suara">Video dah siap? Masukkan suara</button>':''}
  <details><summary>Lihat prompt penuh</summary><div><pre id="prompt" tabindex="0">${esc(buildPrompt(S))}</pre></div></details>
  <button class="btn alt" data-act="new">Buat content baharu</button></section>`};
 
@@ -115,13 +117,13 @@ function semak(){let h=`<section class="sec">${H('Semak sebelum pos')}<p class="
  return h;}
 
 function render(top){const b=S.tab==='bina',home=b&&S.step===1;document.body.classList.toggle('home',home);
- $('#main').innerHTML=(home?hero():'')+`<div class="wrap">${b?rail()+[step1,step2,step3,step4][S.step-1]():semak()}</div>`;
+ $('#main').innerHTML=(home?hero():'')+`<div class="wrap">${b?rail()+[step1,step2,step3,step4][S.step-1]():S.tab==='suara'?suara():semak()}</div>`;
  document.querySelectorAll('.tabs button').forEach(x=>x.dataset.tab===S.tab?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));$('.again').hidden=!b;save();
  paintSong();
  if(top){scrollTo(0,0);if(!home)$('h2')?.focus({preventScroll:true})}}
 /* Lukis semula tanpa hilang kedudukan skrin dan fokus */
 function redraw(q){const y=scrollY;render();scrollTo(0,y);if(q)$(q)?.focus({preventScroll:true})}
-function go(o){Object.assign(S,o);render(1)}
+function go(o){stopRec(true);Object.assign(S,o);render(1)}
 
 let fl0,ft;
 function forge(){const t=topicOf(S),n=t.f.length,L=S.seg==='join'?['Post dimasukkan',n?`${n} fakta rasmi disediakan`:'Had fakta dipasang','Suara anda ditambah','4 gaya komen disusun']:['Topik dimasukkan',S.seg==='fl'?(n?'Statistik dan sumber dikunci':'Pagar financial literacy dipasang'):`${n} fakta rasmi dikunci`,'Gaya anda ditambah',S.out==='carousel'?`${S.slides} slide 4:5 disusun`:S.out==='talking'?'Dua prompt video disusun':'Prompt disusun'];
@@ -140,7 +142,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  if(d.flown!==undefined){S.cat=d.flown;return redraw(`[data-flown="${d.flown}"]`)}
  if(d.topic)return go({topic:d.topic,step:2});
  if(d.out)return go({out:d.out,step:3,part:'skrip'});
- for(const k of ['plat','link','dur','first','kind','part','slides','gaya','isi','ai','style'])if(d[k]){S[k]=d[k];return redraw(`[data-${k}="${d[k]}"]`)}
+ for(const k of ['plat','link','dur','first','kind','part','slides','gaya','isi','ai','style','suara'])if(d[k]){S[k]=d[k];return redraw(`[data-${k}="${d[k]}"]`)}
+ if(d.bg){V.bg=d.bg;return build()}
  switch(d.act){
   case'own':return go({topic:'own',step:2});
   case'song':return toggleSong();
@@ -149,13 +152,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   case'replay':{const s=$('.scr');s.replaceWith(s.cloneNode(true));return}
   case'copy':return copy(buildPrompt(S),S.out==='carousel'&&isGPT(S)?'Prompt disalin. Tampal di ChatGPT.':'');
   case'resume':return copy(resumePrompt(S),'Arahan sambung disalin. Tampal dalam chat yang sama.');
+  case'vrec':return startRec();
+  case'vredo':job++;free();V.voice=null;return vdraw();
+  case'vsave':return saveV();
   case'new':return go({tab:'bina',step:1,seg:'',topic:'',cat:'salah',ownMy:'',ownFl:'',out:'',cta:'',post:'',comment:'',script:'',story:''});
   case'check':checked=true;render();$('#hasil').scrollIntoView();$('#hasil').focus({preventScroll:true});return;
   case'fix':return copy(fixPrompt(S.check,checkText(S.check,S.kind)),'Prompt pembetulan disalin.');
-  case'reset':if(!sure){sure=1;b.textContent='Pasti? Tekan sekali lagi';setTimeout(()=>{sure=0;b.textContent='Padam data saya'},4000);return}try{localStorage.removeItem(CONFIG.key)}catch(_){}S=fresh();checked=false;render(1);toast('Semua data dipadam.');
+  case'reset':if(!sure){sure=1;b.textContent='Pasti? Tekan sekali lagi';setTimeout(()=>{sure=0;b.textContent='Padam data saya'},4000);return}try{localStorage.removeItem(CONFIG.key)}catch(_){}S=fresh();checked=false;job++;free();V.file=V.voice=null;render(1);toast('Semua data dipadam.');
  }});
 document.addEventListener('input',e=>{if(e.target.id==='seek'){if(loadSong()){const v=+e.target.value;lastT=v;if(song.readyState)song.currentTime=v;else{song.addEventListener('loadedmetadata',()=>{song.currentTime=v},{once:true});song.load()}}return}const k=e.target.dataset.k;if(!k)return;S[k]=e.target.value;save();
  if(k===own()&&$('[data-act=own]'))$('[data-act=own]').disabled=S[k].trim().length<=5;
+ if(k==='vo'&&$('#vow'))$('#vow').textContent=voHint(words(S.vo),V.dur);
  if(k==='post')$('[data-act=forge]').disabled=S.post.trim().length<10;
  if(k==='check'){$('[data-act=check]').disabled=!S.check.trim();checked=false;$('#hasil')?.remove()}
  if($('#prompt'))$('#prompt').textContent=buildPrompt(S)});
