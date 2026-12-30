@@ -23,16 +23,29 @@ const LINE='M430 335C468 292 474 246 474 216C474 90 380 21 247 21C110 21 21 110 
 const mark=(id,full)=>`<svg ${full?'class="hlogo" viewBox="0 0 1000 384" role="img" aria-label="mySalam Creator Hub"':'viewBox="0 0 411 384" aria-hidden="true"'}><defs><mask id="${id}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="440" height="420"><g transform="scale(.8278)"><circle class="dt" cx="430" cy="335" r="36" fill="#fff"/><path class="dl" pathLength="1" d="${LINE}"/><rect class="pl" x="184" y="152" width="134" height="148" fill="#fff"/></g></mask>${full?`<clipPath id="c1"><rect x="455" y="-5" width="550" height="116"/></clipPath><clipPath id="c2"><rect x="455" y="111" width="550" height="140"/></clipPath><clipPath id="c3"><rect x="455" y="251" width="550" height="140"/></clipPath>`:''}<clipPath id="${id}c"><rect width="411" height="384"/></clipPath></defs><g mask="url(#${id})"><image href="${LOGO}" width="1000" height="384" clip-path="url(#${id}c)"/></g>${full?[1,2,3].map(i=>`<g class="w w${i}"><image href="${LOGO}" width="1000" height="384" clip-path="url(#c${i})"/></g>`).join(''):''}</svg>`;
 const ECG='M0 23H92L104 12L116 36L130 4L144 42L154 23H';
 
-const SAY=[...TOPICS.filter(t=>t.c==='salah').slice(0,4).flatMap((t,i)=>[t.q,FL[i*2].q])];
-let si=0;setInterval(()=>{const e=$('.say');if(!e||calm()||document.hidden)return;si=(si+1)%SAY.length;e.innerHTML=`<span>${esc(SAY[si])}</span>`;$('.outp').innerHTML=pills()},3200);
-const pills=()=>['Threads','Video','FB','IG','TikTok'].map((x,i)=>`<i style="--i:${i}">${x}</i>`).join('');
-const hero=()=>`<section class="hero"><svg class="river" viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true">${['M-20 330C90 250 150 420 250 330S360 180 430 250','M-20 120C80 190 180 40 280 130S380 260 430 190'].map((d,i)=>`<path d="${d}"/><path class="run ${i?'b':''}" pathLength="1200" d="${d}"/>`).join('')}</svg><div class="wrap">${mark('mh',1)}<h1>Pilih topik.<span>Terus jadi content.</span></h1><p>Bantu rakyat faham mySalam dan lebih bijak urus duit.</p><div class="talk" aria-hidden="true"><div class="say"><span>${esc(SAY[si])}</span></div><div class="outp">${pills()}</div></div></div></section>`;
+/* ===== LAGU ===== */
+const WAVE=[70,78,74,74,78,88,86,83,75,79,81,86,73,85,81,82,92,85,88,86,74,85,87,86,81,86,89,95,90,69,44,88,87,84,87,94,96,84,71,76,92,91,90,89,83,89,87,96,85,74,88,90,90,100,84,66];
+const LEN=201,song=new Audio();song.preload='none';let started=false;
+const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+/* Lagu dibenam di hujung fail; ditukar jadi Blob hanya bila ditekan */
+function loadSong(){if(song.src)return true;const e=document.getElementById('lagu');if(!e){toast('Lagu masih dimuatkan. Cuba sekejap lagi.');return false}
+ const b=atob(e.textContent.trim()),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);song.src=URL.createObjectURL(new Blob([a],{type:'audio/mpeg'}));e.remove();return true;}
+async function toggleSong(){if(!song.paused)return song.pause();if(!loadSong())return;try{await song.play();started=true;if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Lagu mySalam',artist:CONFIG.name})}catch(e){toast('Lagu tidak dapat dimainkan pada telefon ini.')}paintSong();}
+const ICO={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z"/></svg>',pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.6"/><rect x="14" y="4" width="5" height="16" rx="1.6"/></svg>'};
+const player=()=>`<div class="player" role="group" aria-label="Pemain lagu mySalam"><button class="pp" data-act="song"></button><div class="pbody"><div class="ptop"><b>Lagu mySalam</b><span class="ptime"></span></div><div class="wave2"><div class="bars" aria-hidden="true">${WAVE.map((h,i)=>`<i style="--h:${h/100};--i:${i%7}"></i>`).join('')}</div><input type="range" id="seek" min="0" max="${LEN}" step="1" aria-label="Kedudukan lagu"></div></div></div>`;
+function paintSong(){const on=!song.paused,t=song.currentTime||0,d=isFinite(song.duration)?song.duration:LEN;
+ for(const b of document.querySelectorAll('[data-act=song]')){if(b.dataset.on!==String(on)){b.dataset.on=on;b.innerHTML=on?ICO.pause:ICO.play;b.setAttribute('aria-label',on?'Jeda lagu':'Mainkan lagu mySalam')}}
+ $('.mini').hidden=!started||document.body.classList.contains('home');
+ const p=$('.player');if(!p)return;p.classList.toggle('on',on);p.querySelector('.ptime').textContent=mmss(t)+' / '+mmss(d);const s=$('#seek');s.value=t;s.setAttribute('aria-valuetext',mmss(t)+' daripada '+mmss(d));
+ const n=t/d*WAVE.length;p.querySelectorAll('.bars i').forEach((x,i)=>x.classList.toggle('p',i<n));}
+['play','pause','timeupdate','loadedmetadata'].forEach(e=>song.addEventListener(e,paintSong));song.addEventListener('ended',()=>{song.currentTime=0;paintSong()});
+const hero=()=>`<section class="hero"><svg class="river" viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true">${['M-20 330C90 250 150 420 250 330S360 180 430 250','M-20 120C80 190 180 40 280 130S380 260 430 190'].map((d,i)=>`<path d="${d}"/><path class="run ${i?'b':''}" pathLength="1200" d="${d}"/>`).join('')}</svg><div class="wrap">${mark('mh',1)}<h1>Pilih topik.<span>Terus jadi content.</span></h1><p>Bantu rakyat faham mySalam dan lebih bijak urus duit.</p>${player()}</div></section>`;
 const rail=()=>`<ol class="rail">${['Topik','Hasil','Gaya','Prompt'].map((n,i)=>{const k=i+1,can=k===1||k===2&&okTopic()&&S.seg!=='join'||k>2&&okTopic()&&S.out;return `<li class="${S.step===k?'on':k<S.step?'done':''}"><button data-step="${k}" ${can?'':'disabled'} aria-label="Langkah ${k}: ${n}" ${S.step===k?'aria-current="step"':''}>${k}</button>${n}</li>`}).join('')}</ol>`;
 const H=t=>`<h2 tabindex="-1">${t}</h2>`;
 
 function step1(){
- const seg=(k,n,d,p)=>`<button class="seg" data-seg="${k}" aria-pressed="${S.seg===k}"><svg viewBox="0 0 64 64" aria-hidden="true">${p.map(x=>`<path pathLength="1" d="${x}"/>`).join('')}</svg><b>${n}</b><small>${d}</small></button>`;
- let h=`<section class="sec">${H('Nak buat content tentang apa?')}<div class="segs">${seg('my','mySalam','Manfaat, tuntutan, salah faham dan kisah krew',['M32 54C10 40 6 27 9 18C13 7 27 7 32 18C37 7 51 7 55 18C58 27 54 40 32 54Z','M14 31H24L28 23L34 39L38 31H50'])}${seg('fl','Financial Literacy','Bajet, hutang, scam dan dana kecemasan',['M8 52H56','M14 52V38H22V52M28 52V28H36V52M42 52V16H50V52','M10 26L24 16L34 20L52 6M44 6H52V14'])}</div><button class="join" data-act="join"><span class="jb" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Join Conversation</b><small>Komen pada post orang lain dengan cara yang real</small></span></button></section>`;
+ const seg=(k,n,d,ic)=>`<button class="seg" data-seg="${k}" aria-pressed="${S.seg===k}"><span class="jb ${k}" aria-hidden="true">${ic}</span><b>${n}</b><small>${d}</small></button>`;
+ let h=`<section class="sec">${H('Nak buat content tentang apa?')}<div class="segs">${seg('my','mySalam','Manfaat, tuntutan, salah faham dan kisah krew','<svg viewBox="0 0 48 44"><path class="ht" d="M24 39C7 28 4 19 6 12C9 4 20 4 24 12C28 4 39 4 42 12C44 19 41 28 24 39Z"/><path class="ec" pathLength="1" d="M9 22H18L21 15L26 29L29 22H39"/></svg>')}${seg('fl','Financial Literacy','Bajet, hutang, scam dan dana kecemasan','<i></i><i></i><i></i><u></u>')}</div><button class="join" data-act="join"><span class="jb" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Join Conversation</b><small>Komen pada post orang lain dengan cara yang real</small></span></button></section>`;
  if(!CTA[S.seg])return h;
  const o=own(),form=`${area(o,S.seg==='fl'?'Tulis topik financial literacy anda':'Tulis soalan yang anda dengar di booth',S.seg==='fl'?'Contoh: Macam mana nak berhenti beli barang masa stress?':'Contoh: Mak saya baru keluar wad semalam, macam mana nak claim?','Jangan tulis nama, nombor kad pengenalan atau butiran peribadi sesiapa.')}<button class="btn" data-act="own" ${S[o].trim().length>5?'':'disabled'}>Guna topik ini</button>`;
  h+=`<section class="sec" id="topik">`;
@@ -89,6 +102,7 @@ function semak(){let h=`<section class="sec">${H('Semak sebelum pos')}<p class="
 function render(top){const b=S.tab==='bina',home=b&&S.step===1;document.body.classList.toggle('home',home);
  $('#main').innerHTML=(home?hero():'')+`<div class="wrap">${b?rail()+[step1,step2,step3,step4][S.step-1]():semak()}</div>`;
  document.querySelectorAll('.tabs button').forEach(x=>x.dataset.tab===S.tab?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));$('.again').hidden=!b;save();
+ paintSong();
  if(top){scrollTo(0,0);if(!home)$('h2')?.focus({preventScroll:true})}}
 /* Lukis semula tanpa hilang kedudukan skrin dan fokus */
 function redraw(q){const y=scrollY;render();scrollTo(0,y);if(q)$(q)?.focus({preventScroll:true})}
@@ -114,6 +128,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  for(const k of ['plat','link','dur','first','kind','part'])if(d[k]){S[k]=d[k];return redraw(`[data-${k}="${d[k]}"]`)}
  switch(d.act){
   case'own':return go({topic:'own',step:2});
+  case'song':return toggleSong();
   case'join':return go({seg:'join',topic:'',out:'join',step:3,story:''});
   case'forge':return forge();
   case'replay':{const s=$('.scr');s.replaceWith(s.cloneNode(true));return}
@@ -123,7 +138,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   case'fix':return copy(fixPrompt(S.check,checkText(S.check,S.kind)),'Prompt pembetulan disalin.');
   case'reset':if(!sure){sure=1;b.textContent='Pasti? Tekan sekali lagi';setTimeout(()=>{sure=0;b.textContent='Padam data saya'},4000);return}try{localStorage.removeItem(CONFIG.key)}catch(_){}S=fresh();checked=false;render(1);toast('Semua data dipadam.');
  }});
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S[k]=e.target.value;save();
+document.addEventListener('input',e=>{if(e.target.id==='seek'){if(loadSong()){const v=+e.target.value;if(song.readyState)song.currentTime=v;else{song.addEventListener('loadedmetadata',()=>{song.currentTime=v},{once:true});song.load()}}return}const k=e.target.dataset.k;if(!k)return;S[k]=e.target.value;save();
  if(k===own()&&$('[data-act=own]'))$('[data-act=own]').disabled=S[k].trim().length<=5;
  if(k==='post')$('[data-act=forge]').disabled=S.post.trim().length<10;
  if(k==='check'){$('[data-act=check]').disabled=!S.check.trim();checked=false;$('#hasil')?.remove()}
