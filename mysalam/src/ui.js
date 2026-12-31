@@ -120,7 +120,9 @@ function semak(){let h=`<section class="sec">${H('Semak sebelum pos')}<p class="
   h+=`<section class="sec" id="hasil" tabindex="-1"><div class="verdict ${v[0]}"><svg viewBox="0 0 320 46" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="${m?'M0 23H60L72 6L88 42L100 10L116 40L128 4L144 38L156 23H320':ECG+'320'}"/></svg><h3>${v[1]}</h3><p>${v[2]}</p></div>${F.map(x=>`<div class="find ${x.lv}"><span class="tag">${x.lv==='m'?'Betulkan':'Semak'}</span><q>${esc(x.m)}</q><p>${esc(x.why)}</p>${x.f?`<a href="${src(x.f)}" target="_blank" rel="noopener noreferrer">Lihat sumber rasmi ↗</a>`:''}</div>`).join('')}${F.length?'<button class="btn navy" data-act="fix">Salin prompt pembetulan</button>':''}</section>`;}
  return h;}
 
-function render(top){const b=S.tab==='bina',home=b&&S.step===1;document.body.classList.toggle('home',home);
+/*DAFTAR*/
+function render(top){const pintu=!berdaftar();document.body.classList.toggle('pintu',pintu);if(pintu){document.body.classList.add('home');$('#main').innerHTML=hero()+borang();paintSong();if(top)scrollTo(0,0);return}
+ const b=S.tab==='bina',home=b&&S.step===1;document.body.classList.toggle('home',home);
  $('#main').innerHTML=(home?hero():'')+`<div class="wrap">${b?rail()+[step1,step2,step3,step4][S.step-1]():semak()}</div>`;
  document.querySelectorAll('.tabs button').forEach(x=>x.dataset.tab===S.tab?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));$('.again').hidden=!b;save();
  paintSong();
@@ -159,11 +161,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   case'new':return go({tab:'bina',step:1,seg:'',topic:'',cat:'salah',ownMy:'',ownFl:'',out:'',cta:'',post:'',comment:'',script:'',story:''});
   case'check':checked=true;render();$('#hasil').scrollIntoView();$('#hasil').focus({preventScroll:true});return;
   case'fix':return copy(fixPrompt(S.check,checkText(S.check,S.kind)),'Prompt pembetulan disalin.');
-  case'reset':if(!sure){sure=1;b.textContent='Pasti? Tekan sekali lagi';setTimeout(()=>{sure=0;b.textContent='Padam data saya'},4000);return}try{localStorage.removeItem(CONFIG.key)}catch(_){}S=fresh();checked=false;render(1);toast('Semua data dipadam.');
+  case'reset':if(!sure){sure=1;b.textContent='Pasti? Tekan sekali lagi';setTimeout(()=>{sure=0;b.textContent='Padam data dalam telefon ini'},4000);return}try{localStorage.removeItem(CONFIG.key);localStorage.removeItem(DKEY)}catch(_){}D={};S=fresh();checked=false;render(1);toast('Data dalam telefon ini dipadam.');
  }});
 document.addEventListener('input',e=>{if(e.target.id==='seek'){if(loadSong()){const v=+e.target.value;lastT=v;if(song.readyState)song.currentTime=v;else{song.addEventListener('loadedmetadata',()=>{song.currentTime=v},{once:true});song.load()}}return}const k=e.target.dataset.k;if(!k)return;S[k]=e.target.value;save();
  if(k===own()&&$('[data-act=own]'))$('[data-act=own]').disabled=S[k].trim().length<=5;
  if(k==='post')$('[data-act=forge]').disabled=S.post.trim().length<10;
  if(k==='check'){$('[data-act=check]').disabled=!S.check.trim();checked=false;$('#hasil')?.remove()}
  if($('#prompt'))$('#prompt').textContent=buildPrompt(S)});
-$('#asof').textContent=CONFIG.checked;render();
+$('#asof').textContent=CONFIG.checked;render();kirim();

@@ -3,7 +3,7 @@
    Bila syarat 2027 diumumkan: tukar CONFIG.checked, teks FACTS dan nilai RULES di sini. */
 const BASE='https://www.mysalam.com.my/mys/info/?url=';
 const CONFIG={
-  name:'mySalam Creator Hub', version:'1.5', checked:'30 Disember 2026',
+  name:'mySalam Creator Hub', version:'1.6', checked:'30 Disember 2026',
   hotline:'1-300-88-8938', site:'www.mysalam.com.my', key:'mysalam.creatorhub.v2'
 };
 /* Nilai yang dibenarkan oleh Semak Fakta */
